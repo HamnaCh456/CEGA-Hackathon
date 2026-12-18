@@ -1,0 +1,16 @@
+{
+  "name": "cega-ads-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-agent Meta ads engine on DNotifier: real competitor Google ads in, grounded Meta ads out.",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "spike:connect": "node --env-file=.env scripts/spike-connect.mjs",
+    "spike:providers": "node --env-file=.env scripts/spike-providers.mjs"
+  },
+  "dependencies": {
+    "@dnotifier-realtime/dnotifier": "^1.1.42",
+    "ws": "^8.18.0"
+  }
+}
