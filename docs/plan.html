@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Ads Engine on DNotifier: Build Plan</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #1d1d1b; --muted: #6b6a66; --rule: #e4e1d9;
+    --card: #ffffff; --accent: #2f6f4f; --accent-soft: #e5f0ea;
+    --warn: #a15c07; --warn-soft: #fbf0df; --bad: #a33a2b; --code: #f3f1ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 24px 96px; }
+  header { border-bottom: 1px solid var(--rule); padding-bottom: 24px; margin-bottom: 32px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .lead { font-size: 18px; margin-top: 16px; }
+  nav { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; margin-bottom: 40px; }
+  nav ol { margin: 0; padding-left: 20px; columns: 2; font-size: 14px; }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p { margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; background: var(--card); }
+  th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f1efe9; font-weight: 600; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: #1f2421; color: #e8efe9; padding: 16px; border-radius: 10px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code { background: none; padding: 0; color: inherit; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.ext { background: #eceaf7; color: #4b3f9c; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { padding-left: 28px; position: relative; margin: 6px 0; }
+  ul.check li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 3px; }
+  .phase { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+  .phase h3 { margin-top: 0; }
+  .done { font-size: 14px; color: var(--muted); border-top: 1px dashed var(--rule); padding-top: 8px; margin-top: 8px; }
+  figure { margin: 20px 0; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; padding: 0 8px; }
+  svg text { font-family: inherit; }
+  footer { margin-top: 64px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+  @media print { nav { display: none; } body { background: #fff; } h2 { break-before: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Meta Ads Engine on DNotifier: Build Plan</h1>
+  <div class="meta">Hackathon build plan · 18 December 2026 · DNotifier Pro plan</div>
+  <p class="lead">The user enters a brand's website. Nine agents running on DNotifier pull the real Google ads that the brand's competitors are running and find the angles those competitors miss. The result is ready-to-run Meta ad sets grounded in the brand's own claims. A human approves the angles before any copy is written.</p>
+</header>
+
+<nav>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#dnotifier">DNotifier feature map</a></li>
+    <li><a href="#serpapi">Competitor ad data (SerpApi)</a></li>
+    <li><a href="#architecture">Architecture and repo layout</a></li>
+    <li><a href="#data">Data shapes</a></li>
+    <li><a href="#ui">UI and demo script</a></li>
+    <li><a href="#schedule">Build schedule</a></li>
+    <li><a href="#quotas">Quotas and cost</a></li>
+    <li><a href="#risks">Risks and fallbacks</a></li>
+    <li><a href="#open">Open decisions</a></li>
+  </ol>
+</nav>
+
+<h2 id="summary">1. Summary</h2>
+<table>
+  <tr><th style="width:22%">Input</th><td>Brand website URL (required), up to 3 blog URLs (optional), target country (default US), seed keywords (optional)</td></tr>
+  <tr><th>Output</th><td>3–4 ad angles. For each angle: 5 primary texts, 3 headlines, 1 description, 1 CTA and 1 image concept prompt. Also a "competitor ad wall" of real Google ads, and a one-page testing plan.</td></tr>
+  <tr><th>What DNotifier runs</th><td>Orchestration (Workflow + agents), every LLM call, the knowledge base for grounding, realtime progress, human approval, checkpoints and traces</td></tr>
+  <tr><th>Only outside service</th><td>SerpApi (Google search ads + Google Ads Transparency Center), wrapped as a DNotifier tool</td></tr>
+  <tr><th>Why it wins</th><td>The competitor research uses real ads competitors are paying for, not guesses. Every claim in the copy is checked against the brand's own pages. Judges see the agents working live and a human in control.</td></tr>
+</table>
+
+<div class="callout">
+  <strong>Verified with our App ID on 18 Dec 2026:</strong> the key connects, <code>aiEnabled = true</code> and the message limit is 128 KB, which matches Pro. <code>open_ai</code> with <code>gpt-4o</code>, <code>gpt-4o-mini</code> and <code>gpt-4.1-mini</code> work without our own OpenAI key. <code>anthropic</code>, <code>gemini</code> and <code>perplexity</code> return "not available for this subscription", and the search-preview models are not allowed. The default model is the deprecated <code>gpt-3.5-turbo</code>, so <strong>every call must pass <code>model</code></strong>.
+</div>
+
+<h2 id="pipeline">2. Pipeline</h2>
+<p>The workflow runs nine steps. Steps 3 and 7 run in parallel, step 6 waits for a human, and step 8 can send failed ads back to step 7 at most twice.</p>
+
+<figure>
+<svg viewBox="0 0 860 720" role="img" aria-label="Ads engine pipeline: two parallel fan-outs, a human approval gate and a reviewer loop" xmlns="http://www.w3.org/2000/svg" font-size="13">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a877f"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a33a2b"/></marker>
+  </defs>
+  <text x="24" y="30" font-size="16" font-weight="600" fill="#1d1d1b">Real competitor ads in, approved and grounded Meta ads out</text>
+
+  <!-- input -->
+  <rect x="300" y="50" width="260" height="44" rx="8" fill="#f1efe9" stroke="#8a877f"/>
+  <text x="430" y="77" text-anchor="middle" fill="#1d1d1b">Input: brand URL, blogs, country</text>
+
+  <!-- 1 brand analyst -->
+  <rect x="300" y="118" width="260" height="52" rx="8" fill="#fff" stroke="#8a877f"/>
+  <text x="430" y="139" text-anchor="middle" font-weight="600" fill="#1d1d1b">1. Brand Analyst</text>
+  <text x="430" y="157" text-anchor="middle" font-size="11.5" fill="#6b6a66">web.fetch, brand profile, pages into KB</text>
+
+  <!-- 2 scout -->
+  <rect x="300" y="194" width="260" height="52" rx="8" fill="#fff" stroke="#8a877f"/>
+  <text x="430" y="215" text-anchor="middle" font-weight="600" fill="#1d1d1b">2. Competitor Scout</text>
+  <text x="430" y="233" text-anchor="middle" font-size="11.5" fill="#6b6a66">keywords, Google search ads, top 5 domains</text>
+
+  <!-- 3 fan-out -->
+  <rect x="40" y="272" width="780" height="92" rx="10" fill="#e5f0ea" stroke="#2f6f4f" stroke-dasharray="5 4"/>
+  <text x="56" y="292" font-size="11.5" font-weight="600" fill="#2f6f4f">3. Parallel: ctx.runAgents, one Ad Researcher per competitor</text>
+  <g>
+    <rect x="60"  y="302" width="140" height="48" rx="8" fill="#fff" stroke="#2f6f4f"/><text x="130" y="323" text-anchor="middle" font-weight="600" fill="#1d1d1b">Researcher A</text><text x="130" y="340" text-anchor="middle" font-size="11" fill="#6b6a66">Transparency ads</text>
+    <rect x="215" y="302" width="140" height="48" rx="8" fill="#fff" stroke="#2f6f4f"/><text x="285" y="323" text-anchor="middle" font-weight="600" fill="#1d1d1b">Researcher B</text><text x="285" y="340" text-anchor="middle" font-size="11" fill="#6b6a66">Transparency ads</text>
+    <rect x="370" y="302" width="140" height="48" rx="8" fill="#fff" stroke="#2f6f4f"/><text x="440" y="323" text-anchor="middle" font-weight="600" fill="#1d1d1b">Researcher C</text><text x="440" y="340" text-anchor="middle" font-size="11" fill="#6b6a66">image ads, vision</text>
+    <rect x="525" y="302" width="140" height="48" rx="8" fill="#fff" stroke="#2f6f4f"/><text x="595" y="323" text-anchor="middle" font-weight="600" fill="#1d1d1b">Researcher D</text><text x="595" y="340" text-anchor="middle" font-size="11" fill="#6b6a66">ads into KB</text>
+    <rect x="680" y="302" width="124" height="48" rx="8" fill="#fff" stroke="#2f6f4f"/><text x="742" y="323" text-anchor="middle" font-weight="600" fill="#1d1d1b">Researcher E</text><text x="742" y="340" text-anchor="middle" font-size="11" fill="#6b6a66">summary</text>
+  </g>
+
+  <!-- 4 gap -->
+  <rect x="300" y="390" width="260" height="52" rx="8" fill="#fff" stroke="#8a877f"/>
+  <text x="430" y="411" text-anchor="middle" font-weight="600" fill="#1d1d1b">4. Gap Analyst</text>
+  <text x="430" y="429" text-anchor="middle" font-size="11.5" fill="#6b6a66">saturated angles vs unused angles</text>
+
+  <!-- 5 strategist -->
+  <rect x="300" y="466" width="260" height="52" rx="8" fill="#fff" stroke="#8a877f"/>
+  <text x="430" y="487" text-anchor="middle" font-weight="600" fill="#1d1d1b">5. Ad Strategist</text>
+  <text x="430" y="505" text-anchor="middle" font-size="11.5" fill="#6b6a66">3–4 angles, hero product, test goal</text>
+
+  <!-- 6 human -->
+  <polygon points="430,540 560,574 430,608 300,574" fill="#fbf0df" stroke="#a15c07" stroke-width="2"/>
+  <text x="430" y="571" text-anchor="middle" font-weight="600" fill="#1d1d1b">6. Human approves</text>
+  <text x="430" y="588" text-anchor="middle" font-size="11" fill="#6b6a66">ctx.waitForMessage</text>
+
+  <!-- 7 copywriters -->
+  <rect x="40" y="630" width="420" height="64" rx="10" fill="#e5f0ea" stroke="#2f6f4f" stroke-dasharray="5 4"/>
+  <text x="56" y="650" font-size="11.5" font-weight="600" fill="#2f6f4f">7. Parallel: one Copywriter per angle</text>
+  <rect x="60" y="658" width="120" height="28" rx="6" fill="#fff" stroke="#2f6f4f"/><text x="120" y="677" text-anchor="middle" fill="#1d1d1b">Angle 1</text>
+  <rect x="190" y="658" width="120" height="28" rx="6" fill="#fff" stroke="#2f6f4f"/><text x="250" y="677" text-anchor="middle" fill="#1d1d1b">Angle 2</text>
+  <rect x="320" y="658" width="120" height="28" rx="6" fill="#fff" stroke="#2f6f4f"/><text x="380" y="677" text-anchor="middle" fill="#1d1d1b">Angle 3–4</text>
+
+  <!-- 8 reviewer -->
+  <rect x="500" y="630" width="160" height="64" rx="8" fill="#fff" stroke="#8a877f"/>
+  <text x="580" y="656" text-anchor="middle" font-weight="600" fill="#1d1d1b">8. Reviewer</text>
+  <text x="580" y="674" text-anchor="middle" font-size="11" fill="#6b6a66">claims vs KB, brand rules</text>
+
+  <!-- 9 packager -->
+  <rect x="690" y="630" width="140" height="64" rx="8" fill="#e5f0ea" stroke="#2f6f4f" stroke-width="2"/>
+  <text x="760" y="656" text-anchor="middle" font-weight="600" fill="#1d1d1b">9. Packager</text>
+  <text x="760" y="674" text-anchor="middle" font-size="11" fill="#6b6a66">ad cards, ad wall</text>
+
+  <!-- connectors -->
+  <g fill="none" stroke="#8a877f" stroke-width="1.25">
+    <path d="M430 94V118" marker-end="url(#arr)"/>
+    <path d="M430 170V194" marker-end="url(#arr)"/>
+    <path d="M430 246V272" marker-end="url(#arr)"/>
+    <path d="M430 364V390" marker-end="url(#arr)"/>
+    <path d="M430 442V466" marker-end="url(#arr)"/>
+    <path d="M430 518V540" marker-end="url(#arr)"/>
+    <path d="M430 608V619H250V630" marker-end="url(#arr)"/>
+    <path d="M460 662H500" marker-end="url(#arr)"/>
+    <path d="M660 662H690" marker-end="url(#arr)"/>
+  </g>
+  <path d="M580 694V710H250V694" fill="none" stroke="#a33a2b" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arrRed)"/>
+  <text x="415" y="706" text-anchor="middle" font-size="11" fill="#a33a2b">fail: rewrite (max 2 rounds)</text>
+  <text x="575" y="600" font-size="11" fill="#6b6a66">edit or reject: back to 5</text>
+  <path d="M560 574H600V492H560" fill="none" stroke="#8a877f" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+</svg>
+<figcaption>The green dashed boxes run in parallel. The diamond waits for a person. The red dashed line is the reviewer loop.</figcaption>
+</figure>
+
+<h2 id="agents">3. Agents</h2>
+<p>Use <code>gpt-4o-mini</code> for high-volume extraction and <code>gpt-4o</code> where judgement matters (strategy, copy). Every agent returns JSON that is validated against a schema before the next step runs.</p>
+<table>
+  <tr><th>#</th><th>Agent</th><th>Model</th><th>Tools</th><th>Reads</th><th>Writes</th></tr>
+  <tr><td>1</td><td><strong>Brand Analyst</strong></td><td>gpt-4o-mini</td><td><code>web.fetch</code></td><td>Brand homepage + up to 3 blog URLs</td><td><code>BrandProfile</code>. Each page is also saved to the KB as <code>brand_page</code>.</td></tr>
+  <tr><td>2</td><td><strong>Competitor Scout</strong></td><td>gpt-4o</td><td><code>google.searchAds</code></td><td>BrandProfile</td><td>8 buyer-intent keywords, then the top 5 competitor domains ranked by how often they appear in paid search ads</td></tr>
+  <tr><td>3</td><td><strong>Ad Researcher</strong> ×5, in parallel</td><td>gpt-4o-mini, gpt-4o for image ads</td><td><code>google.adsTransparency</code>, <code>google.adDetails</code></td><td>One competitor domain</td><td>A list of <code>CompetitorAd</code> plus a summary of hooks, offers, angles and formats. Each ad is saved to the KB as <code>competitor_ad</code>.</td></tr>
+  <tr><td>4</td><td><strong>Gap Analyst</strong></td><td>gpt-4o</td><td><code>ctx.search</code> (KB)</td><td>5 competitor summaries + BrandProfile</td><td>Saturated angles (everyone runs them), unused angles, and the brand strengths nobody else claims</td></tr>
+  <tr><td>5</td><td><strong>Ad Strategist</strong></td><td>gpt-4o</td><td>none</td><td>Gap report + BrandProfile</td><td>3–4 <code>Angle</code> objects: name, hypothesis, hero product, audience, test metric</td></tr>
+  <tr><td>6</td><td><strong>Human gate</strong></td><td>none</td><td><code>ctx.waitForMessage</code></td><td>Angles, shown in the UI</td><td>Approved, edited or rejected angles. A rejection goes back to step 5.</td></tr>
+  <tr><td>7</td><td><strong>Copywriter</strong> ×angle, in parallel</td><td>gpt-4o</td><td>none</td><td>One approved angle + BrandProfile + brand rules</td><td>An <code>AdSet</code> with sources on each claim</td></tr>
+  <tr><td>8</td><td><strong>Reviewer</strong></td><td>gpt-4o-mini</td><td><code>ctx.search</code> (KB)</td><td>Each AdSet</td><td>Pass/fail for each ad. It checks four things: every claim is found in a <code>brand_page</code>, brand rules are followed, the copy is not too close to any <code>competitor_ad</code>, and no competitor is named.</td></tr>
+  <tr><td>9</td><td><strong>Packager</strong></td><td>gpt-4o-mini</td><td>none</td><td>Everything in <code>ctx.state</code></td><td>Final JSON for the UI, a CSV export and the testing plan</td></tr>
+</table>
+
+<h2 id="dnotifier">4. DNotifier feature map</h2>
+<p>All of these come from the SDK's type definitions (<code>@dnotifier-realtime/dnotifier</code>). Items marked <span class="tag warn">spike</span> are still to be tested in Phase 0.</p>
+<table>
+  <tr><th>Need</th><th>DNotifier feature</th><th>Status</th></tr>
+  <tr><td>Orchestration</td><td><code>new Workflow({ name, entry })</code>, <code>registerAgents()</code>, <code>ctx.runAgent(name)</code></td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>Agents with tools</td><td><code>defineAgent(...)</code> + <code>notifier.tools.register({ name, inputSchema, execute })</code></td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>Parallel fan-out</td><td><code>ctx.runAgents([{ name, input }, ...])</code></td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>LLM calls</td><td><code>ctx.sendAI({ provider: "open_ai", model, input, label })</code></td><td><span class="tag">tested</span></td></tr>
+  <tr><td>Reading image ads</td><td><code>sendAI</code> with multimodal <code>messages</code> content parts</td><td><span class="tag warn">spike</span></td></tr>
+  <tr><td>Shared run state</td><td><code>ctx.state</code></td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>Grounding and citations</td><td><code>ctx.addDocument({ content, type, metadata })</code> + <code>ctx.search({ query, filterbySource })</code> (Pro: 100k-word KB)</td><td><span class="tag warn">spike</span></td></tr>
+  <tr><td>Human approval</td><td><code>ctx.waitForMessage({ timeoutMs })</code> over a WebSocket transport</td><td><span class="tag warn">spike</span></td></tr>
+  <tr><td>Live progress</td><td>DNotifier realtime messages, one per agent step</td><td><span class="tag warn">spike</span></td></tr>
+  <tr><td>Crash recovery</td><td>Checkpoints + <code>runWorkflow({ resume: true })</code></td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>Debugging and the judges' view</td><td>Traces dashboard (every <code>label</code> becomes a step)</td><td><span class="tag">in SDK</span></td></tr>
+  <tr><td>Future: more data sources</td><td><code>notifier.mcp.connect({ id, endpoint })</code></td><td>stretch goal</td></tr>
+</table>
+
+<h2 id="serpapi">5. Competitor ad data (SerpApi)</h2>
+<p>Google has no official API for the Ads Transparency Center. Its BigQuery dataset covers only EU and Turkey ads and has no ad text. <a href="https://serpapi.com/google-ads-transparency-center-api">SerpApi</a> gives US coverage and a free tier of 250 searches a month. Each SerpApi engine becomes one DNotifier tool.</p>
+<table>
+  <tr><th>Tool</th><th>SerpApi engine</th><th>Key params</th><th>Gives us</th></tr>
+  <tr><td><code>google.searchAds</code></td><td><code>google</code></td><td><code>q</code>, <code>gl</code>, <code>location</code></td><td>Live paid search ads for a keyword: advertiser, headline, description, link. One call shows several competitors.</td></tr>
+  <tr><td><code>google.adsTransparency</code></td><td><code>google_ads_transparency_center</code></td><td><code>text</code> = domain, <code>region</code> (2840 = US)</td><td>The advertiser's ad creatives: format (text, image, video), first and last shown dates, detail link</td></tr>
+  <tr><td><code>google.adDetails</code></td><td><code>google_ads_transparency_center_ad_details</code></td><td><code>advertiser_id</code>, <code>creative_id</code></td><td>Full creative: text variations, or an image URL for image ads</td></tr>
+</table>
+<div class="callout warn">
+  <strong>Check in Phase 0:</strong> response field names. Run one real call per engine, save the JSON in <code>fixtures/</code> and write the normalizer against that file, not against the docs.
+</div>
+<h3>Caching (required)</h3>
+<ul>
+  <li>Every SerpApi response is written to <code>cache/serpapi/&lt;sha1(engine+params)&gt;.json</code> and kept for 7 days.</li>
+  <li><code>DEMO_MODE=1</code> reads only from the cache and never calls SerpApi. Fetch the demo brands once, then demo from the cache.</li>
+  <li>Detail lookups are capped at 3 creatives per competitor, newest first.</li>
+</ul>
+
+<h2 id="architecture">6. Architecture and repo layout</h2>
+<p>One Node 20 server holds the DNotifier client and the secret. The browser never sees the App Secret.</p>
+<pre><code>Browser (web/)                Node server (server/)                    Outside
+─────────────                 ─────────────────────                    ───────
+Run form  ── POST /runs ────▶ starts Workflow.run(input)
+Agent board ◀── live events ── each step emits {agent, status, output}
+                               │  (SSE first; DNotifier channel once the spike passes)
+Approve   ── POST /runs/:id/approve ─▶ resolves ctx.waitForMessage
+Results   ◀── GET /runs/:id ── final package
+                               │
+                               ├── DNotifier SDK ── sendAI / KB / traces ──▶ api.dnotifier.com
+                               └── tools/serpapi.js (+cache) ──────────────▶ serpapi.com</code></pre>
+
+<pre><code>ads-engine/
+├── .env.example            DNOTIFIER_APP_ID, DNOTIFIER_SECRET, SERPAPI_KEY, DEMO_MODE
+├── server/
+│   ├── index.js            Express: /runs, /runs/:id, /runs/:id/approve, /runs/:id/events (SSE)
+│   ├── dnotifier.js        one connected client (ws transport), model constants
+│   ├── workflow.js         Workflow entry: the 9 steps, the loops, checkpoints
+│   ├── agents/             brandAnalyst, scout, adResearcher, gapAnalyst,
+│   │                       strategist, copywriter, reviewer, packager
+│   ├── tools/
+│   │   ├── webFetch.js     fetch + strip HTML, cap at ~2,000 words
+│   │   ├── serpapi.js      3 engines + normalizer
+│   │   └── cache.js        file cache, DEMO_MODE
+│   ├── schemas/            JSON schemas for every agent output
+│   └── prompts/            one .md prompt per agent
+├── web/                    index.html, app.js, styles.css (no build step)
+├── cache/serpapi/          committed for the demo brands only
+├── fixtures/               saved real responses for tests
+└── scripts/spike-*.mjs     Phase 0 checks</code></pre>
+
+<h3>Workflow entry (outline)</h3>
+<pre><code>const wf = new Workflow({
+  name: "meta-ads-engine",
+  entry: async (ctx) =&gt; {
+    ctx.state.brand  = await ctx.runAgent("brandAnalyst");
+    ctx.state.scout  = await ctx.runAgent("scout");
+    const { results } = await ctx.runAgents(
+      ctx.state.scout.competitors.map((c) =&gt; ({ name: "adResearcher", input: c })));
+    ctx.state.research = results;
+    ctx.state.gaps   = await ctx.runAgent("gapAnalyst");
+
+    let approved;
+    for (let round = 0; round &lt; 3 &amp;&amp; !approved; round++) {
+      ctx.state.angles = await ctx.runAgent("strategist");
+      emit("awaiting_approval", ctx.state.angles);
+      const msg = await ctx.waitForMessage({ timeoutMs: 15 * 60_000 });
+      if (msg.action === "approve") approved = msg.angles;      // may include user edits
+      else ctx.state.feedback = msg.feedback;
+    }
+
+    let adSets = (await ctx.runAgents(
+      approved.map((a) =&gt; ({ name: "copywriter", input: a })))).results;
+    for (let round = 0; round &lt; 2; round++) {
+      const review = await ctx.runAgent("reviewer", { input: adSets });
+      if (review.allPassed) break;
+      adSets = await rewriteFailed(ctx, adSets, review);        // only the failed ads
+    }
+    return ctx.runAgent("packager", { input: adSets });
+  },
+});</code></pre>
+
+<h2 id="data">7. Data shapes</h2>
+<pre><code>BrandProfile  { name, url, products:[{name, price?, url}], usps:[{text, sourceUrl}],
+                tone, audience, offers:[{text, sourceUrl}], rules:[string] }
+
+CompetitorAd  { competitor, domain, source:"search"|"transparency", format:"text"|"image"|"video",
+                headline?, body?, imageUrl?, extractedText?, landingUrl?, firstShown?, lastShown? }
+
+Angle         { id, name, hypothesis, heroProduct, audience, whyGap, testMetric }
+
+AdSet         { angleId, primaryTexts:[5], headlines:[3], description, cta,
+                visualPrompt, claims:[{text, sourceUrl}] }
+
+Review        { angleId, passed, issues:[{adIndex, type:"unsupported_claim"|"rule"|"too_close"|"competitor_named", detail}] }</code></pre>
+
+<h2 id="ui">8. UI and demo script</h2>
+<h3>Screens (one page, four panels)</h3>
+<ol>
+  <li><strong>Run form:</strong> brand URL, blog URLs, a country dropdown and a Run button.</li>
+  <li><strong>Agent board:</strong> one card per agent with its status (waiting, running, done, failed), elapsed time and a one-line result. The researcher cards appear side by side as the fan-out starts.</li>
+  <li><strong>Competitor ad wall:</strong> a grid of real competitor ads, text and image, grouped by competitor and tagged with the angle each one uses.</li>
+  <li><strong>Angle approval:</strong> 3–4 editable angle cards with Approve, Edit and Reject buttons. The run pauses here.</li>
+  <li><strong>Results:</strong> ad cards styled like a Meta feed post, a green "verified" badge with source links on each claim, and Export CSV and Copy buttons.</li>
+</ol>
+
+<h3>3-minute demo</h3>
+<table>
+  <tr><th style="width:14%">Time</th><th>On screen</th><th>Say</th></tr>
+  <tr><td>0:00</td><td>Run form</td><td>"Agencies spend days on competitor research before writing one ad. We do it in three minutes with real data."</td></tr>
+  <tr><td>0:15</td><td>Agent board fills</td><td>"Nine agents on DNotifier. The Scout finds who actually pays for Google ads on these keywords."</td></tr>
+  <tr><td>0:45</td><td>5 researcher cards in parallel, then the ad wall</td><td>"These are the real ads competitors are running now, pulled from Google's Ads Transparency Center."</td></tr>
+  <tr><td>1:20</td><td>Gap report and angle cards</td><td>"Everyone leads with discounts. Nobody talks about durability, and the brand proves it on its own site."</td></tr>
+  <tr><td>1:40</td><td>Edit one angle, then Approve</td><td>"A human stays in control. The workflow waits for us."</td></tr>
+  <tr><td>2:00</td><td>Reviewer sends one ad back, it passes on the second round</td><td>"The Reviewer caught a claim the site doesn't support and sent it back."</td></tr>
+  <tr><td>2:30</td><td>Results + DNotifier Traces</td><td>"Every claim is sourced, and every step is traceable."</td></tr>
+</table>
+
+<h2 id="schedule">9. Build schedule</h2>
+<p>The hours assume a 24-hour hackathon with 3 people; scale them to the real event. Each phase ends with a check that must pass before the next phase starts.</p>
+
+<div class="phase">
+  <h3>Phase 0: Spikes (2 h, everyone)</h3>
+  <ul class="check">
+    <li>Rotate the DNotifier App Secret and put the new one in <code>.env</code> only</li>
+    <li>Get a SerpApi key. Save one real response per engine in <code>fixtures/</code></li>
+    <li>Test vision: <code>sendAI</code> with an image URL and <code>gpt-4o</code> returns the ad text</li>
+    <li>Test <code>ctx.waitForMessage</code>: a message sent from a second client resumes the workflow</li>
+    <li>Test the KB: <code>addDocument</code>, then <code>search</code> returns it, with <code>filterbySource</code></li>
+    <li>Check the shape of <code>ctx.runAgents</code> results and whether <code>runWorkflow({ resume })</code> works</li>
+  </ul>
+  <div class="done">Done when: each spike script prints a pass or a written fallback decision.</div>
+</div>
+
+<div class="phase">
+  <h3>Phase 1: Walking skeleton (3 h)</h3>
+  <ul class="check">
+    <li>Server, DNotifier client, workflow with all 9 agents returning stub JSON</li>
+    <li>SSE events to a bare web page showing the agent cards</li>
+    <li>The approval endpoint resumes the run</li>
+  </ul>
+  <div class="done">Done when: a run goes from the form to the results with stubs, including the pause for approval.</div>
+</div>
+
+<div class="phase">
+  <h3>Phase 2: Real data agents (5 h, 2 people)</h3>
+  <ul class="check">
+    <li><code>web.fetch</code> + Brand Analyst, with the KB write</li>
+    <li>SerpApi tools, cache and normalizer, tested on fixtures</li>
+    <li>Scout and the Ad Researcher fan-out, with vision for image ads</li>
+    <li>Gap Analyst</li>
+  </ul>
+  <div class="done">Done when: 2 demo brands produce a real ad wall and a gap report, and a second run makes 0 SerpApi calls.</div>
+</div>
+
+<div class="phase">
+  <h3>Phase 3: Strategy, copy and review (4 h)</h3>
+  <ul class="check">
+    <li>Strategist, the Copywriter fan-out, schema validation with one retry on bad JSON</li>
+    <li>Reviewer: KB claim check, brand rules, similarity to competitor ads, no competitor names</li>
+    <li>Rewrite loop for failed ads only, max 2 rounds</li>
+  </ul>
+  <div class="done">Done when: an ad with an invented claim is caught and fixed. Test it by seeding one on purpose.</div>
+</div>
+
+<div class="phase">
+  <h3>Phase 4: UI (5 h, in parallel with Phases 2–3, 1 person)</h3>
+  <ul class="check">
+    <li>Agent board, ad wall, angle approval cards, Meta-style ad cards, CSV export</li>
+    <li>Use DNotifier realtime for live events if the Phase 0 spike passed; otherwise keep SSE</li>
+  </ul>
+  <div class="done">Done when: someone outside the team can run a brand from start to finish without help.</div>
+</div>
+
+<div class="phase">
+  <h3>Phase 5: Demo hardening (3 h)</h3>
+  <ul class="check">
+    <li>Fill the cache for 3 demo brands and turn on <code>DEMO_MODE</code></li>
+    <li>Record a backup video of a full run</li>
+    <li>Check the Traces dashboard view to show the judges</li>
+    <li>Rehearse the 3-minute script twice</li>
+  </ul>
+  <div class="done">Done when: the demo runs with Wi-Fi off for SerpApi (cache) and the video is ready.</div>
+</div>
+
+<h2 id="quotas">10. Quotas and cost</h2>
+<table>
+  <tr><th>Resource</th><th>Limit</th><th>Per run (est.)</th><th>Runs available</th></tr>
+  <tr><td>DNotifier AI queries</td><td>5,000 / month (Pro pricing page)</td><td>30–40 (agents + tool rounds + retries)</td><td>~125–165</td></tr>
+  <tr><td>DNotifier input per query</td><td>3,000 words</td><td>Truncate pages to ~2,000 words</td><td>none</td></tr>
+  <tr><td>DNotifier message size</td><td>128 KB (verified)</td><td>Keep ad lists short; store full text in the KB</td><td>none</td></tr>
+  <tr><td>SerpApi free tier</td><td>250 searches / month</td><td>~25 (8 keywords, 5 transparency, ~12 details)</td><td>~10 uncached, unlimited from cache</td></tr>
+</table>
+<p>Development tip: set <code>MOCK_LLM=1</code> to return fixture JSON for each agent while building the UI, so UI work uses no quota.</p>
+
+<h2 id="risks">11. Risks and fallbacks</h2>
+<table>
+  <tr><th>Risk</th><th>Impact</th><th>Fallback</th></tr>
+  <tr><td>SerpApi fields differ from the docs</td><td>The normalizer breaks</td><td>Build from saved fixtures (Phase 0)</td></tr>
+  <tr><td>DNotifier vision not supported on our plan</td><td>Image ads stay unread</td><td>Show the images on the wall and analyse text ads only</td></tr>
+  <tr><td><code>waitForMessage</code> can't be triggered from our server</td><td>No pause for approval</td><td>Split into two workflow runs: one before approval, one resumed from the checkpoint after it</td></tr>
+  <tr><td>A competitor runs few or no Google ads</td><td>A thin ad wall</td><td>Choose demo brands in busy categories; let the user add competitors in the UI</td></tr>
+  <tr><td>A brand site is built with JavaScript</td><td>An empty brand profile</td><td>Use blog URLs, or let the user paste the About text; pick plain-HTML demo brands</td></tr>
+  <tr><td>Quota burn during development</td><td>Out of queries before the demo</td><td><code>MOCK_LLM</code>, the SerpApi cache, <code>gpt-4o-mini</code> by default</td></tr>
+  <tr><td>Live API failure on stage</td><td>The demo dies</td><td><code>DEMO_MODE</code> cache, checkpoint resume, backup video</td></tr>
+  <tr><td>Copy names a competitor or copies its ad</td><td>Ad policy and trademark problems</td><td>Reviewer rule plus a similarity check</td></tr>
+  <tr><td>The secret leaks again</td><td>Account misuse</td><td>Server-side only, <code>.env</code> in <code>.gitignore</code>, rotate now</td></tr>
+</table>
+
+<h2 id="open">12. Open decisions</h2>
+<ul class="check">
+  <li>Hackathon length and team size. This sets the hours in section 9.</li>
+  <li>3 demo brands. Pick busy categories such as DTC shoes, skincare or SaaS.</li>
+  <li>Plain JS UI or React. The plan assumes plain JS with no build step.</li>
+  <li>Generate images too? It needs an image model, which our plan may not include; check it in Phase 0 or keep only the prompts.</li>
+  <li>Export format: CSV for Meta Ads Manager bulk import, or JSON only.</li>
+</ul>
+
+<footer>
+  Sources: <a href="https://dnotifier.com/pricing/">DNotifier pricing</a> ·
+  <a href="https://dnotifier.com/features/">DNotifier features</a> ·
+  <a href="https://dnotifier.gitbook.io/product-docs/ai/send-prompt/javascript-typescript">DNotifier JS SDK docs</a> ·
+  <a href="https://serpapi.com/google-ads-transparency-center-api">SerpApi Ads Transparency API</a> ·
+  <a href="https://discuss.google.dev/t/google-ads-transparency-center-official-api-access-to-creative-assets/424247">Google: no official Transparency API</a> ·
+  <a href="https://dev.to/ishemah/google-ads-transparency-has-no-api-and-its-bigquery-dataset-stops-at-the-eu-border-3k51">BigQuery dataset limits</a>
+</footer>
+
+</div>
+</body>
+</html>
