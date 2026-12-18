@@ -1,89 +1,120 @@
 # Meta Ads Engine on DNotifier
 
-Enter a brand's website. Nine agents on DNotifier pull the real Google ads the brand's competitors pay for,
-find the angles they miss, and write Meta ad sets grounded in the brand's own pages. A human approves
-the angles before any copy is written. Built from `dnotifier-ads-engine-plan.html` (18 Dec 2026).
+Enter a brand's website. Agents running on **[DNotifier](https://dnotifier.gitbook.io/product-docs)** pull the
+real Google ads the brand's competitors pay for, find the angles they miss, and write Meta ad sets grounded in
+the brand's own pages. A human approves the angles before any copy is written. A Reviewer checks every claim
+against the brand's pages. **Gemini** draws an image for every ad set, and the finished ads can be emailed
+to the brand's customer list.
+
+Built for the CEGA Hackathon. Code: **https://github.com/HamnaCh456/CEGA-Hackathon**
+
+## Built with
+
+| | What it does here |
+|---|---|
+| **[DNotifier](https://dnotifier.gitbook.io/product-docs)** (Pro) | Runs the multi-agent workflow: `Workflow`, `defineAgent`, parallel `ctx.runAgents`, the human approval gate, the knowledge base, and every LLM call (`ctx.sendAI` with OpenAI `gpt-4o` / `gpt-4o-mini` on plan credits). SerpApi and the web fetcher are registered as DNotifier tools. |
+| **[Gemini](https://ai.google.dev/)** (`gemini-2.5-flash-image`) | Generates one square Meta feed image per ad set from the Copywriter's visual prompt. If Gemini is unavailable (no key, quota, error) the app draws a labelled demo creative instead, so a run never fails on images. |
+| **[GitHub](https://github.com/HamnaCh456/CEGA-Hackathon)** | Source code, branches and pull requests for the team. |
+| SerpApi | Google search ads and the Google Ads Transparency Center (competitor ad data). |
+| Supabase | Sign-in, saved campaigns, the unsubscribe list and the send log (Row Level Security), and Storage for ad images. |
+| Gmail (SMTP, app password) | Sends the email campaigns. |
+
+## The pipeline
+
+1. **Brand Analyst** reads the homepage and blog/about pages and builds a brand profile.
+2. **Competitor Scout** writes search keywords and finds who is buying Google ads on them.
+3. **Ad Researchers ×5, in parallel** pull each competitor's live ads (image ads are read by gpt-4o).
+4. **Gap Analyst** finds angles everyone overuses and angles nobody uses.
+5. **Ad Strategist** proposes 3–4 angles, each with a hero product and a test metric.
+6. **Human approval**: approve, edit or reject (a rejection goes back to step 5, max 3 rounds).
+7. **Copywriters ×angle, in parallel** write 5 primary texts, 3 headlines, a description, a CTA, a visual prompt and sourced claims.
+8. **Reviewer** checks claims against the brand's pages, brand rules, similarity to competitor ads and competitor names; failed ads only are rewritten (max 2 rounds).
+9. **Packager** builds the ad cards, the competitor ad wall, a CSV for Ads Manager and a testing plan.
+10. **Image Artist** makes one image per ad set with Gemini (demo creative as fallback).
+
+Then **Email customers**: upload a CSV of `name,email`, pick an ad, edit the subject and message
+(`{name}` becomes each person's first name), preview it, and send through Gmail in batches of 20.
+Every email has a signed one-click unsubscribe link; unsubscribed people are skipped and every send is logged.
+
+## The app
+
+One page per step, in a sidebar: **Campaigns**, **New campaign**, **Agents** (live board + log),
+**Approve angles**, **Competitor ads**, **Your Meta ads**, **Email customers**. The app moves to the next page
+by itself as the run advances (form → agents → approval → ads).
 
 ## Run
 
 ```bash
 npm install
-cp .env.example .env              # add DNOTIFIER_APP_ID, DNOTIFIER_SECRET, SERPAPI_KEY
+cp .env.example .env              # add keys, see below
 npm start                         # http://localhost:3000
 ```
 
-Offline, no keys, no quota (synthetic `.example` brand and competitors in `fixtures/`):
+Offline, no keys, no quota (synthetic `.example` brand and competitors in `fixtures/`, demo images, email dry run):
 
 ```bash
 npm run dev                       # FIXTURES=1 MOCK_LLM=1, open http://localhost:3000, brand URL https://ridgebackboots.example/
-npm run e2e:mock                  # 18 HTTP-level checks: pause, reject loop, edit+approve, reviewer catch, CSV
-npm test                          # unit tests
+npm run e2e:mock                  # 20 HTTP-level checks: pause, reject loop, edit+approve, reviewer catch, CSV
+npm test                          # unit tests (workflow, email, images, CSV)
 ```
 
-## Supabase: sign-in + saved campaigns
+## Settings (.env)
 
-1. In your Supabase project, run `supabase/migrations/0001_campaigns.sql` (SQL editor or `supabase db push`).
-2. Put the project URL and anon/publishable key in `.env` as `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-3. Restart. The UI now asks users to sign in; every finished run is saved to `campaigns` and listed under
-   "Previous campaigns" (open, delete). The server calls Supabase with the user's own token, so Row Level
-   Security keeps each user to their own rows. No service-role key is used.
-
-Leave both unset and the app runs open with no history (as before). For tests without a real project:
-`node scripts/fake-supabase.mjs` (anon key `fake-anon-key`) and `E2E_SUPABASE=1 npm run e2e:mock`.
-
-## Flags (.env)
-
-| Flag | Effect |
+| Key | Effect |
 |---|---|
-| `MOCK_LLM=1` | Agents return deterministic mock JSON (no DNotifier AI quota). Uses the local runtime. |
+| `DNOTIFIER_APP_ID`, `DNOTIFIER_SECRET` | DNotifier project (required for real runs). |
+| `SERPAPI_KEY` | Competitor ad data. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Sign-in, campaigns, images, email lists. Unset = open app, no history, no email sending. |
+| `GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL` | Ad images. Needs billing enabled on the key (the free tier's image quota is 0). |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail account + app password for email campaigns. |
+| `EMAIL_SIGNING_SECRET` | Signs unsubscribe links (any long random string). |
+| `APP_URL` | Public address of the app, used in email links. Must be the deployed URL for real sends. |
+| `EMAIL_DRY_RUN=1` | Render emails but never send (always on with `MOCK_LLM=1` or without Gmail credentials). |
+| `MOCK_LLM=1` | Deterministic mock agents (no DNotifier quota). |
 | `FIXTURES=1` | Brand pages + SerpApi read from `fixtures/`. |
 | `DEMO_MODE=1` | SerpApi read only from `cache/serpapi/`; a miss is an error, never a network call. |
-| `BASIC_AUTH_USER` / `BASIC_AUTH_PASS` | Optional shared password in front of everything (for deploys). |
-| `SEED_BAD_CLAIM=1` | Plants "Rated #1 by 50,000 hikers" in ad set 1 so the Reviewer loop is visible (also a checkbox in the UI). |
+| `BASIC_AUTH_USER` / `BASIC_AUTH_PASS` | Optional shared password in front of the app (unsubscribe links stay open). |
+| `SEED_BAD_CLAIM=1` | Plants an invented claim so the Reviewer loop is visible (also a checkbox in the UI). |
 
-## Phase 0 spikes (need keys)
+## Supabase
 
-```bash
-npm run spike:all                              # connect + limits, runAgents shape + resume, KB, vision, waitForMessage
-node scripts/spike-serpapi.mjs "hiking boots" rei.com   # 3 SerpApi searches, saves fixtures/serpapi/real__*.json
-```
+Run the migrations in `supabase/migrations/` in order:
 
-Each prints PASS / FAIL with the fallback from the plan. After `spike-dnotifier`, check the raw `sendAI`
-reply shape against `extractText()` in `server/dnotifier.js`. After `spike-serpapi`, check the field
-names against the normalizer in `server/tools/serpapi.js`.
+- `0001_campaigns.sql`: saved campaigns, each user sees only their own.
+- `0002_email_and_images.sql`: `email_unsubscribes` + `email_unsubscribe()` (called by the server after it verifies a signed link), `email_sends` log, and the public `ad-images` Storage bucket (each user writes only to their own folder).
+- `0003_campaigns_update.sql`: lets a user update their own campaign, so a regenerated image is saved.
+
+The server calls Supabase with the signed-in user's own token, so Row Level Security applies. The app never
+uses the service-role key. `scripts/backfill-demo-images.mjs` is a one-off admin script (service key, this
+machine only) that gives saved campaigns without images a demo creative.
 
 ## Layout
 
 ```
-server/index.js          Express: POST /runs, GET /runs/:id, GET /runs/:id/events (SSE), POST /runs/:id/approve, GET /runs/:id/export.csv
-server/workflow.js       9-step entry: fan-outs, human gate (max 3 strategy rounds), reviewer loop (max 2 rewrites, failed entries only)
-server/dnotifier.js      DNotifier client (http, or ws for approvals) + local runtime with the same ctx surface
-server/llm.js            ctx.sendAI with explicit model, JSON schema validation, one retry
+server/index.js          Express: /api/run (NDJSON stream per phase), /api/campaigns, /api/images, /api/email, /api/unsubscribe, static UI
+api/                     the same handlers as Vercel functions
+server/workflow.js       steps 1–9 on DNotifier: fan-outs, human gate, reviewer loop (failed entries only)
+server/dnotifier.js      DNotifier client + local runtime with the same ctx surface (mock mode)
 server/agents/           brandAnalyst, scout, adResearcher, gapAnalyst, strategist, copywriter, reviewer, packager
-server/tools/            webFetch (2,000-word cap), serpapi (3 engines as DNotifier tools + normalizer), cache (7-day, DEMO_MODE)
+server/images.js         step 10: Gemini image generation, upload to Supabase Storage
+server/demoImage.js      demo creatives drawn in code (SVG → PNG) when Gemini is unavailable
+server/email.js          email template, Gmail sending (nodemailer), signed unsubscribe links
+server/tools/            webFetch (2,000-word cap), serpapi (3 engines as DNotifier tools + normalizer), cache
 server/prompts/          one .md per LLM task
-server/schemas/          Ajv schemas for every agent output
-web/                     plain JS UI: run form, agent board, ad wall, angle approval, Meta-style ad cards, CSV
+server/schemas/          JSON schemas for every agent output
+web/                     plain JS UI, hash-routed pages, no build step
 ```
 
 ## Models
 
-gpt-4o-mini: Brand Analyst, Ad Researcher summary, Reviewer judge/rules, Packager. gpt-4o: Scout keywords,
-image-ad reading, Gap Analyst, Strategist, Copywriter. Every call passes `provider: "open_ai"` and `model`
-(the account default is deprecated gpt-3.5-turbo).
+On DNotifier: gpt-4o-mini for the Brand Analyst, Ad Researcher summary, Reviewer judge/rules and Packager;
+gpt-4o for Scout keywords, image-ad reading, Gap Analyst, Strategist and Copywriter. Every call passes
+`provider: "open_ai"` and `model` (the account default is the deprecated gpt-3.5-turbo).
+On Gemini: `gemini-2.5-flash-image` for ad images.
 
 ## Reviewer checks
 
-1. unsupported_claim: claim's sourceUrl must be a page we read; every number must appear on that page;
-   low word coverage fails; borderline goes to a gpt-4o-mini judge with the best passage. Also flags any
-   number in the copy not found on any brand page.
+1. unsupported_claim: a claim's source must be a page we read and every number must appear on it; borderline cases go to a gpt-4o-mini judge.
 2. rule: superlatives (deterministic) + other brand rules (gpt-4o-mini).
 3. too_close: word-trigram similarity ≥ 0.4 to any competitor ad.
 4. competitor_named: competitor names / domain roots.
-
-## Not done yet (needs keys or event decisions)
-
-- Phase 0 spikes not run: no DNotifier or SerpApi keys on this machine. The real (non-mock) path is untested.
-- Real SerpApi fixtures and the demo-brand cache (Phase 5) need a SerpApi key and the 3 chosen demo brands.
-- Live progress uses SSE; DNotifier realtime for UI events waits on the spike.
-- Image generation not included (open decision); visual prompts only.

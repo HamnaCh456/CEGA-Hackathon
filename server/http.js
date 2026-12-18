@@ -190,18 +190,21 @@ export async function handleImages(req, res) {
   const set = body.set;
   if (!set?.angleId || typeof set.visualPrompt !== "string") return json(res, 400, { error: "Missing ad set" });
   const runId = String(body.runId || "img").replace(/[^a-z0-9-]/gi, "").slice(0, 16) || "img";
-  let imageUrl;
+  let out;
   try {
-    imageUrl = await makeImage({ angleId: String(set.angleId).slice(0, 12), visualPrompt: set.visualPrompt.slice(0, 1200), headlines: set.headlines }, { name: String(body.brand?.name || "").slice(0, 80) }, auth, runId);
+    // A new variant each time, so "New image" changes the demo creative too.
+    out = await makeImage({ angleId: String(set.angleId).slice(0, 12), visualPrompt: set.visualPrompt.slice(0, 1200), headlines: set.headlines, cta: set.cta }, { name: String(body.brand?.name || "").slice(0, 80), category: String(body.brand?.category || "").slice(0, 80) }, auth, runId, Number(body.variant) || 0);
   } catch (e) {
     return json(res, 502, { error: e.message });
   }
+  const imageUrl = out.url;
   let saved = false;
   const r = body.result;
   if (body.campaignId && /^[0-9a-f-]{36}$/i.test(body.campaignId) && r?.adSets && auth.token) {
     const target = r.adSets.find((s) => s.angleId === set.angleId);
     if (target) {
       target.imageUrl = imageUrl;
+      target.imageDemo = out.demo;
       delete target.imageError;
       r.csv = toCsv(r);
       try {
@@ -211,7 +214,7 @@ export async function handleImages(req, res) {
       }
     }
   }
-  json(res, 200, { imageUrl, saved });
+  json(res, 200, { imageUrl, demo: out.demo, note: out.error ? `${out.error}. Showing a demo image.` : undefined, saved });
 }
 
 /**

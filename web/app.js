@@ -567,7 +567,7 @@ function renderResultsPage() {
 }
 
 function visual(s) {
-  if (s.imageUrl) return `<div class="fb-img"><img src="${esc(safeImg(s.imageUrl))}" alt="${esc(s.headlines[0])}" /></div>`;
+  if (s.imageUrl) return `<div class="fb-img"><img src="${esc(safeImg(s.imageUrl))}" alt="${esc(s.headlines[0])}" />${s.imageDemo ? `<span class="demo-tag" title="The image model was unavailable, so this creative was drawn by the app from the ad's headline and product category.">Demo image</span>` : ""}</div>`;
   return `<div class="fb-visual"><span>Image concept</span>${esc(s.visualPrompt)}${s.imageError ? `<em class="img-err">${esc(s.imageError)}</em>` : ""}</div>`;
 }
 
@@ -642,10 +642,12 @@ $("#results").addEventListener("click", async (e) => {
     btn.disabled = true;
     btn.textContent = "Generating… (about 10s)";
     try {
-      const res = await postJSON("/api/images", { brand: { name: r.brand.name }, set: { angleId: s.angleId, visualPrompt: s.visualPrompt, headlines: s.headlines }, runId: state.runId, campaignId: r.campaignId, result: r.campaignId ? r : undefined });
+      s.imageVariant = (s.imageVariant ?? r.adSets.indexOf(s)) + 1;
+      const res = await postJSON("/api/images", { brand: { name: r.brand.name, category: r.brand.category }, set: { angleId: s.angleId, visualPrompt: s.visualPrompt, headlines: s.headlines, cta: s.cta }, variant: s.imageVariant, runId: state.runId, campaignId: r.campaignId, result: r.campaignId ? r : undefined });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
       s.imageUrl = j.imageUrl;
+      s.imageDemo = Boolean(j.demo);
       delete s.imageError;
       renderResults(r);
     } catch (err) {

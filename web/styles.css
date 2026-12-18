@@ -287,3 +287,14 @@ button.link.danger { color: var(--fail); }
 #approve-body { display: grid; }
 .wall-ads { align-items: start; }
 .comp-ad footer { margin-top: 6px; }
+.fb-img { position: relative; }
+.demo-tag { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 600; background: rgba(20, 32, 26, 0.72); color: #fff; padding: 3px 9px; border-radius: 99px; letter-spacing: 0.02em; }
+.credits { font-size: 12px; color: #9aa59f; line-height: 1.5; }
+.credits a { color: #cfe9da; text-decoration: none; font-weight: 600; }
+.credits a:hover { text-decoration: underline; }
+.auth-view { grid-template-rows: 1fr auto; }
+.auth-credits { color: var(--muted); padding: 18px 0 0; text-align: center; }
+.auth-credits a { color: var(--accent); }
+.page-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.page-foot a { color: var(--accent); font-weight: 600; text-decoration: none; }
+@media (max-width: 860px) { .sidebar-foot { display: none; } }
