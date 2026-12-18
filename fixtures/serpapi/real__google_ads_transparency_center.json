@@ -1,0 +1,165 @@
+{
+ "search_metadata": {
+  "id": "6b25062076f9c31b1e72f238",
+  "status": "Success",
+  "json_endpoint": "https://serpapi.com/searches/d2amb9dBkDSkbSB-qhbTFaB6ITL4Q49Ar665JxdgMqA/6b25062076f9c31b1e72f238.json",
+  "markdown_endpoint": "https://serpapi.com/searches/d2amb9dBkDSkbSB-qhbTFaB6ITL4Q49Ar665JxdgMqA/6b25062076f9c31b1e72f238.md",
+  "created_at": "2026-12-18 10:08:32 UTC",
+  "processed_at": "2026-12-18 10:08:32 UTC",
+  "google_ads_transparency_center_url": "https://adstransparency.google.com?region=US&domain=allbirds.com",
+  "raw_html_file": "https://serpapi.com/searches/d2amb9dBkDSkbSB-qhbTFaB6ITL4Q49Ar665JxdgMqA/6b25062076f9c31b1e72f238.html",
+  "prettify_html_file": "https://serpapi.com/searches/d2amb9dBkDSkbSB-qhbTFaB6ITL4Q49Ar665JxdgMqA/6b25062076f9c31b1e72f238.prettify",
+  "total_time_taken": 0.76
+ },
+ "search_parameters": {
+  "engine": "google_ads_transparency_center",
+  "text": "allbirds.com",
+  "region": "2840",
+  "num": "10"
+ },
+ "search_information": {
+  "total_results": 700
+ },
+ "ad_creatives": [
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR16665676292028366849",
+   "format": "video",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=823940025043&uiFeatures=12,54&adGroupId=200198046379&versionId=1&assets=%3DH4sIAAAAAAAAAAFDALz_CkEKCQif-927zwMQAQoJCKjfkJOZDBAECggIxo-ZvTAQKQoJCPj_vPCYDBADCgkIxO_MkZ8BEAYKCQiqp62AowEQKBSmdXtDAAAA&sig=ACiVB_x6yBy-xqgTZJ5MOyp1v5m8uiMEjw&htmlParentId=fletch-render-4503158104785144095&responseCallback=fletchCallback4503158104785144095",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 91,
+   "first_shown": 1789657719,
+   "last_shown": 1797579841,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR16665676292028366849?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR16665676292028366849&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR06922589710296547329",
+   "format": "image",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=834151721922&uiFeatures=12,54&adGroupId=201944612358&assets=%3DH4sIAAAAAAAAAAFDALz_CkEKCQjuusOLwAwQBAoJCL3s1dq_DBABCgkIoJmSw4INEAMKCAjGj5m9MBApCgkI2-Lqn5UEEAcKCQjE78yRnwEQBtZOxVpDAAAA&sig=ACiVB_wTTd9_VvSPdLQIDPpLM3P6oTDvCw&htmlParentId=fletch-render-3975492938554518097&responseCallback=fletchCallback3975492938554518097",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 9,
+   "first_shown": 1796864593,
+   "last_shown": 1797579704,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR06922589710296547329?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR06922589710296547329&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR03849073317566742529",
+   "format": "text",
+   "target_domain": "allbirds.com",
+   "image": "https://tpc.googlesyndication.com/archive/simgad/11623425965350344649",
+   "width": 364,
+   "height": 340,
+   "total_days_shown": 88,
+   "first_shown": 1789855233,
+   "last_shown": 1797579549,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR03849073317566742529?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR03849073317566742529&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR15001620281531826177",
+   "format": "video",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=824017395515&uiFeatures=12,54&adGroupId=197218835902&versionId=1&assets=%3DH4sIAAAAAAAAAAFDALz_CkEKCQjE78yRnwEQBgoICMaPmb0wECkKCQjAx4zwmAwQAwoJCLacz-uYDBAECgkIqqetgKMBECgKCQik-ZeRmQwQAcwqIkRDAAAA&sig=ACiVB_zx69rfhPJbxvXGEJRomExemmfe9A&htmlParentId=fletch-render-5756387309902796222&responseCallback=fletchCallback5756387309902796222",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 77,
+   "first_shown": 1789657718,
+   "last_shown": 1797579534,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR15001620281531826177?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR15001620281531826177&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR08818042203466104833",
+   "format": "image",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=834205080952&uiFeatures=12,54&adGroupId=203608753881&assets=%3DH4sIAAAAAAAAAOMy5-LkuP3o1fypLALsXJwcC2ZOOtzEK8DMxclx5P2ZifMZBdi4ODmO7ZoGEmXk4uTYu-bG9hk8AqwAlnQW9zkAAAA&sig=ACiVB_wfbaIKooN1pUtxbx6Jc2ycIQpZ8w&htmlParentId=fletch-render-11479535287682118520&responseCallback=fletchCallback11479535287682118520",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 9,
+   "first_shown": 1796864678,
+   "last_shown": 1797579291,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR08818042203466104833?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR08818042203466104833&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR05739188643856121857",
+   "format": "video",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=823360644926&uiFeatures=12,54&adGroupId=200054365379&versionId=1&assets=%3DH4sIAAAAAAAAAONy5OLk2PZvY99MHgFmLk6OVcvXNixmFNDg4uA41j9zr4GAJhcnx5H3ZybOZxRg4-Lk2P_sWs9MHgEWLk6OHxvAuhgBpLBbhkMAAAA&sig=ACiVB_ya2aA5PPnCbVs5AN45vYfOlECIvA&htmlParentId=fletch-render-3975116450455983645&responseCallback=fletchCallback3975116450455983645",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 64,
+   "first_shown": 1788478048,
+   "last_shown": 1797579246,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR05739188643856121857?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR05739188643856121857&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR02410131008503414785",
+   "format": "text",
+   "target_domain": "allbirds.com",
+   "image": "https://tpc.googlesyndication.com/archive/simgad/2923318995632690956",
+   "width": 348,
+   "height": 287,
+   "total_days_shown": 230,
+   "first_shown": 1775576686,
+   "last_shown": 1797579211,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR02410131008503414785?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR02410131008503414785&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR13351478178367930369",
+   "format": "image",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=834204797170&uiFeatures=12,54&adGroupId=198816387006&assets=%3DH4sIAAAAAAAAAONy5OLkWDBz0uEmXgFmLg6OY_0z9xoIaHJxchzbNQ0kyMjFyXHk_ZmJ8xkF2Lg4OW4_ejV_KosAOxcnx8l3l9oW8giwAAAoePE7QwAAAA&sig=ACiVB_xR7VOyucguBOWqvrYfuWVVoc7TCg&htmlParentId=fletch-render-1698331226773490112&responseCallback=fletchCallback1698331226773490112",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 9,
+   "first_shown": 1796864588,
+   "last_shown": 1797578226,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR13351478178367930369?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR13351478178367930369&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR05518874001440505857",
+   "format": "image",
+   "link": "https://displayads-formats.googleusercontent.com/ads/preview/content.js?client=ads-integrity-transparency&obfuscatedCustomerId=4311800535&creativeId=834204797164&uiFeatures=12,54&adGroupId=198816387086&assets=%3DH4sIAAAAAAAAAOMy5-LkuP3o1fypLALsXJwcC2ZOOtzEK8DMxclxbNc0EJORi5Pjx_mFzxbwCLBwcXIceX9m4nxGATYAgUztQDkAAAA&sig=ACiVB_yZq1Nk-bMSu6MMJNVkURSGN7vxTg&htmlParentId=fletch-render-11664567746046825209&responseCallback=fletchCallback11664567746046825209",
+   "target_domain": "allbirds.com",
+   "total_days_shown": 9,
+   "first_shown": 1796864880,
+   "last_shown": 1797578012,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR05518874001440505857?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR05518874001440505857&engine=google_ads_transparency_center_ad_details&region=2840"
+  },
+  {
+   "advertiser_id": "AR01371945870127267841",
+   "advertiser": "Allbirds Inc",
+   "ad_creative_id": "CR01862186502583222273",
+   "format": "text",
+   "target_domain": "allbirds.com",
+   "image": "https://tpc.googlesyndication.com/archive/simgad/10763720698514331062",
+   "width": 348,
+   "height": 412,
+   "total_days_shown": 284,
+   "first_shown": 1770922817,
+   "last_shown": 1797576954,
+   "details_link": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR01862186502583222273?region=US&domain=allbirds.com",
+   "serpapi_details_link": "https://serpapi.com/search.json?advertiser_id=AR01371945870127267841&creative_id=CR01862186502583222273&engine=google_ads_transparency_center_ad_details&region=2840"
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "CgoAP7zmdHQAs07DEhDn42yKAWazwhQO/LsAAAAAGgn8+GGA+A4odhE=",
+  "next": "https://serpapi.com/search.json?engine=google_ads_transparency_center&next_page_token=CgoAP7zmdHQAs07DEhDn42yKAWazwhQO%2FLsAAAAAGgn8%2BGGA%2BA4odhE%3D&num=10&region=2840&text=allbirds.com"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "_note": "SYNTHETIC fixture for offline dev. Replace with real responses via scripts/spike-serpapi.mjs",
+ "search_metadata": {
+  "status": "Success"
+ },
+ "ads": [
+  {
+   "position": 1,
+   "block_position": "top",
+   "title": "40% Off Hiking Boots Today",
+   "link": "https://www.trailstride.example/hiking-boots",
+   "displayed_link": "https://www.trailstride.example/hiking-boots",
+   "description": "Huge winter sale. 40% off all hiking boots. Free shipping on every order.",
+   "source": "TrailStride"
+  },
+  {
+   "position": 2,
+   "block_position": "top",
+   "title": "Hiking Boots From $59",
+   "link": "https://www.trailstride.example/hiking-boots",
+   "displayed_link": "https://www.trailstride.example/hiking-boots",
+   "description": "Rated 4.8 stars by 20,000 customers. Shop the sale now.",
+   "source": "TrailStride"
+  },
+  {
+   "position": 3,
+   "block_position": "top",
+   "title": "Hiking Boots Sale - Up To 50% Off",
+   "link": "https://www.peakfootwear.example/hiking-boots",
+   "displayed_link": "https://www.peakfootwear.example/hiking-boots",
+   "description": "Save big on top brands. Free shipping and fast delivery.",
+   "source": "Peak Footwear"
+  },
+  {
+   "position": 4,
+   "block_position": "top",
+   "title": "Waterproof Boots Under $99",
+   "link": "https://www.peakfootwear.example/hiking-boots",
+   "displayed_link": "https://www.peakfootwear.example/hiking-boots",
+   "description": "Thousands of 5-star reviews. Order today, ships next day.",
+   "source": "Peak Footwear"
+  },
+  {
+   "position": 5,
+   "block_position": "top",
+   "title": "Stylish Hiking Boots",
+   "link": "https://www.cobblecraft.example/hiking-boots",
+   "displayed_link": "https://www.cobblecraft.example/hiking-boots",
+   "description": "Trail to town design in 12 colors.",
+   "source": "CobbleCraft"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meta Ads Engine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f6f4a%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brandmark">Ads Engine <span>on DNotifier</span></div>
+    <div class="top-right">
+      <div id="runtime" class="runtime"></div>
+      <div id="whoami" class="whoami hidden"><span id="user-email"></span><button id="sign-out" class="link">Sign out</button></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-panel" class="panel auth hidden">
+      <h1>Sign in to Ads Engine</h1>
+      <p class="hint">Your campaigns are saved to your account.</p>
+      <form id="auth-form" novalidate>
+        <label>Email <input name="email" type="email" autocomplete="email" required /></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" minlength="6" required /></label>
+        <div class="auth-actions">
+          <button type="submit" id="sign-in">Sign in</button>
+          <button type="button" id="sign-up" class="secondary">Create account</button>
+        </div>
+        <p id="auth-msg" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="history-panel" class="panel hidden">
+      <div class="panel-head"><h2>Previous campaigns</h2><span id="history-count" class="hint"></span></div>
+      <ul id="history" class="history"></ul>
+    </section>
+
+    <section id="form-panel" class="panel hidden">
+      <h1>Real competitor ads in. Grounded Meta ads out.</h1>
+      <form id="run-form" novalidate>
+        <label>Brand website
+          <input name="url" type="url" placeholder="https://yourbrand.com" required autocomplete="url" />
+        </label>
+        <div class="row">
+          <label class="grow">Blog URLs <small>(optional, up to 3, one per line)</small>
+            <textarea name="blogUrls" rows="2" placeholder="https://yourbrand.com/blog/our-story"></textarea>
+          </label>
+          <label>Country
+            <select name="country">
+              <option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option>
+            </select>
+          </label>
+        </div>
+        <details>
+          <summary>More options</summary>
+          <label>Seed keywords <small>(comma separated)</small><input name="seedKeywords" placeholder="waterproof hiking boots" /></label>
+          <label>Competitor domains to include <small>(comma separated)</small><input name="extraCompetitors" placeholder="competitor.com" /></label>
+          <label>About text <small>(paste if the site is JavaScript-only)</small><textarea name="aboutText" rows="3"></textarea></label>
+          <label class="check"><input type="checkbox" name="seedBadClaim" /> Plant one invented claim to show the Reviewer catching it</label>
+        </details>
+        <button type="submit" id="run-btn">Run</button>
+        <p id="form-error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="board-panel" class="panel hidden">
+      <div class="panel-head"><h2>Agents</h2><span id="run-status" class="status-pill"></span></div>
+      <div id="board" class="board"></div>
+      <ol id="log" class="log"></ol>
+    </section>
+
+    <section id="approval-panel" class="panel hidden">
+      <div class="panel-head">
+        <h2>Approve the angles</h2>
+        <span class="hint">The workflow is paused. Nothing is written until you approve.</span>
+      </div>
+      <div id="gaps" class="gaps"></div>
+      <div id="angles" class="angles"></div>
+      <div class="approval-actions">
+        <input id="feedback" placeholder="Why reject? (sent to the Strategist)" />
+        <button id="reject-all" class="secondary">Reject all, try again</button>
+        <button id="approve">Approve selected</button>
+      </div>
+    </section>
+
+    <section id="wall-panel" class="panel hidden">
+      <div class="panel-head"><h2>Competitor ad wall</h2><span id="wall-count" class="hint"></span></div>
+      <div id="wall" class="wall"></div>
+    </section>
+
+    <section id="results-panel" class="panel hidden">
+      <div class="panel-head">
+        <h2>Ready-to-run Meta ads</h2>
+        <div class="actions">
+          <button id="copy-all" class="secondary">Copy all</button>
+          <a id="csv" class="button" href="#">Export CSV</a>
+        </div>
+      </div>
+      <div id="results"></div>
+      <div id="plan" class="plan"></div>
+    </section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

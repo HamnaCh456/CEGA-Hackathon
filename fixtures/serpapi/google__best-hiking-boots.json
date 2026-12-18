@@ -1,0 +1,44 @@
+{
+ "_note": "SYNTHETIC fixture for offline dev. Replace with real responses via scripts/spike-serpapi.mjs",
+ "search_metadata": {
+  "status": "Success"
+ },
+ "ads": [
+  {
+   "position": 1,
+   "block_position": "top",
+   "title": "40% Off Hiking Boots Today",
+   "link": "https://www.trailstride.example/hiking-boots",
+   "displayed_link": "https://www.trailstride.example/hiking-boots",
+   "description": "Huge winter sale. 40% off all hiking boots. Free shipping on every order.",
+   "source": "TrailStride"
+  },
+  {
+   "position": 2,
+   "block_position": "top",
+   "title": "Hiking Boots Sale - Up To 50% Off",
+   "link": "https://www.peakfootwear.example/hiking-boots",
+   "displayed_link": "https://www.peakfootwear.example/hiking-boots",
+   "description": "Save big on top brands. Free shipping and fast delivery.",
+   "source": "Peak Footwear"
+  },
+  {
+   "position": 3,
+   "block_position": "top",
+   "title": "Best Hiking Boots 2026",
+   "link": "https://www.summitkick.example/hiking-boots",
+   "displayed_link": "https://www.summitkick.example/hiking-boots",
+   "description": "Our #1 best seller. 30% off this week only. Free shipping.",
+   "source": "SummitKick"
+  },
+  {
+   "position": 4,
+   "block_position": "top",
+   "title": "Cheap Hiking Boots Online",
+   "link": "https://www.bootyard.example/hiking-boots",
+   "displayed_link": "https://www.bootyard.example/hiking-boots",
+   "description": "Lowest prices guaranteed. Free shipping over $50.",
+   "source": "Bootyard"
+  }
+ ]
+}

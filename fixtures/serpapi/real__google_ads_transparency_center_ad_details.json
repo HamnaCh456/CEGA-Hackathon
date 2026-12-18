@@ -1,0 +1,63 @@
+{
+ "search_metadata": {
+  "id": "6b250621c258c16b2027ba80",
+  "status": "Success",
+  "json_endpoint": "https://serpapi.com/searches/SEuBSoiu7TtTUYo5xaNZZOrUOLtnBYYGyDPwxDkTaN4/6b250621c258c16b2027ba80.json",
+  "markdown_endpoint": "https://serpapi.com/searches/SEuBSoiu7TtTUYo5xaNZZOrUOLtnBYYGyDPwxDkTaN4/6b250621c258c16b2027ba80.md",
+  "created_at": "2026-12-18 10:08:33 UTC",
+  "processed_at": "2026-12-18 10:08:33 UTC",
+  "google_ads_transparency_center_ad_details_url": "https://adstransparency.google.com/advertiser/AR01371945870127267841/creative/CR16665676292028366849?region=2840",
+  "raw_html_file": "https://serpapi.com/searches/SEuBSoiu7TtTUYo5xaNZZOrUOLtnBYYGyDPwxDkTaN4/6b250621c258c16b2027ba80.html",
+  "prettify_html_file": "https://serpapi.com/searches/SEuBSoiu7TtTUYo5xaNZZOrUOLtnBYYGyDPwxDkTaN4/6b250621c258c16b2027ba80.prettify",
+  "total_time_taken": 3.68
+ },
+ "search_parameters": {
+  "engine": "google_ads_transparency_center_ad_details",
+  "advertiser_id": "AR01371945870127267841",
+  "creative_id": "CR16665676292028366849",
+  "region": "2840"
+ },
+ "search_information": {
+  "format": "video",
+  "last_shown": 1797579841,
+  "region": 2840,
+  "region_name": "United States",
+  "more_ads_by_advertiser": "https://adstransparency.google.com/advertiser/AR01371945870127267841?region=US",
+  "ad_funded_by": "Allbirds Inc",
+  "regions": [
+   {
+    "region": 2840,
+    "region_name": "United States",
+    "last_shown": 20261217
+   }
+  ]
+ },
+ "ad_creatives": [
+  {
+   "video_link": "https://www.youtube.com/embed/90mSucwCGNE",
+   "headline": "Men's Everyday Sneakers",
+   "call_to_action": "Shop now",
+   "visible_link": "https://www.allbirds.com/collections/mens-sneakers",
+   "height": 889,
+   "width": 400,
+   "channel_name": "Video ad upload channel",
+   "channel_icon": "https://yt3.ggpht.com/ytc/AIdro_nfdS30OFU0VMHe0Vbrc4mAIXnINFvVUV2GydwXyyqhlnPdW9JuCjp1B7pCuhg4jeC7Gw=s88-c-k-c0x00ffffff-no-rj",
+   "extensions": [
+    "Hot"
+   ]
+  },
+  {
+   "video_link": "https://www.youtube.com/embed/90mSucwCGNE",
+   "headline": "Easy Comfort For Every Step",
+   "call_to_action": "Shop now",
+   "visible_link": "https://www.allbirds.com/collections/mens-sneakers",
+   "height": 889,
+   "width": 400,
+   "channel_name": "Video ad upload channel",
+   "channel_icon": "https://yt3.ggpht.com/ytc/AIdro_nfdS30OFU0VMHe0Vbrc4mAIXnINFvVUV2GydwXyyqhlnPdW9JuCjp1B7pCuhg4jeC7Gw=s88-c-k-c0x00ffffff-no-rj",
+   "extensions": [
+    "Hot"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "ads-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Meta Ads Engine on DNotifier: real competitor Google ads in, approved and grounded Meta ads out.",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "FIXTURES=1 MOCK_LLM=1 node server/index.js",
+    "test": "node --test test/*.test.mjs",
+    "e2e:mock": "FIXTURES=1 MOCK_LLM=1 node scripts/e2e.mjs",
+    "spike:all": "node scripts/spike-all.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@dnotifier-realtime/dnotifier": "^1.1.42",
+    "@vercel/functions": "^4.0.4",
+    "ajv": "^8.17.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2"
+  }
+}
