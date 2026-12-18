@@ -19,7 +19,18 @@ export const config = {
   authUser: process.env.BASIC_AUTH_USER || "",
   authPass: process.env.BASIC_AUTH_PASS || "",
   port: Number(process.env.PORT || 3000),
+  geminiKey: process.env.GEMINI_API_KEY || "",
+  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image",
+  gmailUser: process.env.GMAIL_USER || "",
+  gmailPass: (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, ""),
+  emailSecret: process.env.EMAIL_SIGNING_SECRET || "",
+  appUrl: (process.env.APP_URL || "").replace(/\/$/, ""),
 };
+
+/** Real Gmail sending only with credentials, outside mock mode, and unless EMAIL_DRY_RUN=1. */
+export const emailDryRun = () => flag(process.env.EMAIL_DRY_RUN) || config.mockLlm || !(config.gmailUser && config.gmailPass);
+/** Images come from Gemini, or from a local placeholder in mock mode. */
+export const imageMode = () => (config.mockLlm ? "mock" : config.geminiKey ? "gemini" : "off");
 
 // Every sendAI call must pass a model: the account default is deprecated gpt-3.5-turbo.
 export const PROVIDER = "open_ai";

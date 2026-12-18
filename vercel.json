@@ -7,6 +7,12 @@
     "api/run.js": {
       "maxDuration": 300,
       "includeFiles": "{server/prompts/**,fixtures/**,cache/serpapi/**}"
+    },
+    "api/images.js": {
+      "maxDuration": 120
+    },
+    "api/email.js": {
+      "maxDuration": 120
     }
   }
 }

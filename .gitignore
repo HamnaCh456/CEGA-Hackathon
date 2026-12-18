@@ -5,3 +5,4 @@ node_modules/
 cache/serpapi/*
 !cache/serpapi/.gitkeep
 runs/
+.playwright-mcp/

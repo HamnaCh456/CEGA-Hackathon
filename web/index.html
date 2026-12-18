@@ -3,23 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Meta Ads Engine</title>
+  <title>Ads Engine</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231f6f4a%22/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brandmark">Ads Engine <span>on DNotifier</span></div>
-    <div class="top-right">
-      <div id="runtime" class="runtime"></div>
-      <div id="whoami" class="whoami hidden"><span id="user-email"></span><button id="sign-out" class="link">Sign out</button></div>
-    </div>
-  </header>
-
-  <main>
-    <section id="auth-panel" class="panel auth hidden">
-      <h1>Sign in to Ads Engine</h1>
-      <p class="hint">Your campaigns are saved to your account.</p>
+  <!-- Sign-in: full screen, no app chrome -->
+  <div id="auth-view" class="auth-view hidden">
+    <section class="auth-card">
+      <div class="brandmark big"><span class="logo"></span>Ads Engine</div>
+      <h1>Sign in</h1>
+      <p class="hint">Real competitor ads in. Grounded Meta ads out. Your campaigns are saved to your account.</p>
       <form id="auth-form" novalidate>
         <label>Email <input name="email" type="email" autocomplete="email" required /></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" minlength="6" required /></label>
@@ -30,77 +24,187 @@
         <p id="auth-msg" class="error" role="alert"></p>
       </form>
     </section>
+  </div>
 
-    <section id="history-panel" class="panel hidden">
-      <div class="panel-head"><h2>Previous campaigns</h2><span id="history-count" class="hint"></span></div>
-      <ul id="history" class="history"></ul>
-    </section>
-
-    <section id="form-panel" class="panel hidden">
-      <h1>Real competitor ads in. Grounded Meta ads out.</h1>
-      <form id="run-form" novalidate>
-        <label>Brand website
-          <input name="url" type="url" placeholder="https://yourbrand.com" required autocomplete="url" />
-        </label>
-        <div class="row">
-          <label class="grow">Blog URLs <small>(optional, up to 3, one per line)</small>
-            <textarea name="blogUrls" rows="2" placeholder="https://yourbrand.com/blog/our-story"></textarea>
-          </label>
-          <label>Country
-            <select name="country">
-              <option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option>
-            </select>
-          </label>
+  <div id="app" class="shell hidden">
+    <aside class="sidebar">
+      <a class="brandmark" href="#/"><span class="logo"></span>Ads Engine</a>
+      <nav aria-label="Main">
+        <a href="#/" data-nav="/">Campaigns</a>
+        <a href="#/new" data-nav="/new" class="nav-new">New campaign</a>
+        <div class="nav-group">
+          <div class="nav-label">Current campaign</div>
+          <div id="nav-brand" class="nav-brand">None yet</div>
+          <a href="#/run" data-nav="/run"><span class="step-dot" data-dot="run"></span>Agents</a>
+          <a href="#/approve" data-nav="/approve"><span class="step-dot" data-dot="approve"></span>Approve angles</a>
+          <a href="#/competitors" data-nav="/competitors"><span class="step-dot" data-dot="competitors"></span>Competitor ads <span id="nav-ads" class="count"></span></a>
+          <a href="#/ads" data-nav="/ads"><span class="step-dot" data-dot="ads"></span>Your Meta ads</a>
+          <a href="#/email" data-nav="/email"><span class="step-dot" data-dot="email"></span>Email customers</a>
         </div>
-        <details>
-          <summary>More options</summary>
-          <label>Seed keywords <small>(comma separated)</small><input name="seedKeywords" placeholder="waterproof hiking boots" /></label>
-          <label>Competitor domains to include <small>(comma separated)</small><input name="extraCompetitors" placeholder="competitor.com" /></label>
-          <label>About text <small>(paste if the site is JavaScript-only)</small><textarea name="aboutText" rows="3"></textarea></label>
-          <label class="check"><input type="checkbox" name="seedBadClaim" /> Plant one invented claim to show the Reviewer catching it</label>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="runtime" class="runtime"></div>
+        <div id="whoami" class="whoami hidden"><span id="user-email"></span><button id="sign-out" class="link">Sign out</button></div>
+      </div>
+    </aside>
+
+    <main id="main">
+      <!-- Campaigns (home) -->
+      <section data-page="home" class="page">
+        <header class="page-head">
+          <div><h1>Campaigns</h1><p class="sub">Every finished run is saved here with its ads, images and competitor research.</p></div>
+          <a class="button" href="#/new">New campaign</a>
+        </header>
+        <div id="history" class="campaign-grid"></div>
+      </section>
+
+      <!-- New campaign form -->
+      <section data-page="new" class="page">
+        <header class="page-head">
+          <div><h1>New campaign</h1><p class="sub">Enter a brand's website. Nine agents pull the Google ads its competitors pay for, find the angles they miss, and write Meta ads grounded in the brand's own pages.</p></div>
+        </header>
+        <div class="panel narrow">
+          <form id="run-form" novalidate>
+            <label>Brand website
+              <input name="url" type="url" placeholder="https://yourbrand.com" required autocomplete="url" />
+            </label>
+            <div class="row">
+              <label class="grow">Blog or About URLs <small>(optional, up to 3, one per line)</small>
+                <textarea name="blogUrls" rows="2" placeholder="https://yourbrand.com/pages/our-story"></textarea>
+              </label>
+              <label>Country
+                <select name="country">
+                  <option>US</option><option>GB</option><option>CA</option><option>AU</option><option>DE</option><option>FR</option>
+                </select>
+              </label>
+            </div>
+            <details>
+              <summary>More options</summary>
+              <label>Seed keywords <small>(comma separated)</small><input name="seedKeywords" placeholder="waterproof hiking boots" /></label>
+              <label>Competitor domains to include <small>(comma separated)</small><input name="extraCompetitors" placeholder="competitor.com" /></label>
+              <label>About text <small>(paste if the site is JavaScript-only)</small><textarea name="aboutText" rows="3"></textarea></label>
+              <label class="check"><input type="checkbox" name="seedBadClaim" /> Plant one invented claim to show the Reviewer catching it</label>
+            </details>
+            <div class="form-foot">
+              <button type="submit" id="run-btn">Start campaign</button>
+              <span class="hint">Takes 1–3 minutes. You approve the angles before any copy is written.</span>
+            </div>
+            <p id="form-error" class="error" role="alert"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- Live agents -->
+      <section data-page="run" class="page">
+        <header class="page-head">
+          <div><h1>Agents at work</h1><p class="sub" id="run-sub">Each card is one agent. Parallel agents share a row.</p></div>
+          <div class="head-meta"><span id="run-elapsed" class="elapsed"></span><span id="run-status" class="status-pill"></span></div>
+        </header>
+        <div id="approve-banner" class="banner hidden">
+          <div><b>Angles are ready for you.</b> The workflow is paused until you approve.</div>
+          <a class="button" href="#/approve">Review angles</a>
+        </div>
+        <div id="done-banner" class="banner ok hidden">
+          <div><b>Your ads are ready.</b> Every claim was checked against the brand's pages.</div>
+          <a class="button" href="#/ads">See the ads</a>
+        </div>
+        <div class="panel"><div id="board" class="board"></div></div>
+        <details class="panel log-panel" open>
+          <summary>Activity log</summary>
+          <ol id="log" class="log"></ol>
         </details>
-        <button type="submit" id="run-btn">Run</button>
-        <p id="form-error" class="error" role="alert"></p>
-      </form>
-    </section>
+      </section>
 
-    <section id="board-panel" class="panel hidden">
-      <div class="panel-head"><h2>Agents</h2><span id="run-status" class="status-pill"></span></div>
-      <div id="board" class="board"></div>
-      <ol id="log" class="log"></ol>
-    </section>
-
-    <section id="approval-panel" class="panel hidden">
-      <div class="panel-head">
-        <h2>Approve the angles</h2>
-        <span class="hint">The workflow is paused. Nothing is written until you approve.</span>
-      </div>
-      <div id="gaps" class="gaps"></div>
-      <div id="angles" class="angles"></div>
-      <div class="approval-actions">
-        <input id="feedback" placeholder="Why reject? (sent to the Strategist)" />
-        <button id="reject-all" class="secondary">Reject all, try again</button>
-        <button id="approve">Approve selected</button>
-      </div>
-    </section>
-
-    <section id="wall-panel" class="panel hidden">
-      <div class="panel-head"><h2>Competitor ad wall</h2><span id="wall-count" class="hint"></span></div>
-      <div id="wall" class="wall"></div>
-    </section>
-
-    <section id="results-panel" class="panel hidden">
-      <div class="panel-head">
-        <h2>Ready-to-run Meta ads</h2>
-        <div class="actions">
-          <button id="copy-all" class="secondary">Copy all</button>
-          <a id="csv" class="button" href="#">Export CSV</a>
+      <!-- Approval -->
+      <section data-page="approve" class="page">
+        <header class="page-head">
+          <div><h1>Approve the angles</h1><p class="sub">The workflow is paused. Nothing is written until you approve. Edit anything before you do.</p></div>
+        </header>
+        <div id="approve-empty" class="empty hidden"></div>
+        <div id="approve-body">
+          <div id="gaps" class="gaps panel"></div>
+          <div id="angles" class="angles"></div>
+          <div class="approval-actions panel">
+            <input id="feedback" placeholder="Rejecting? Tell the Strategist why (optional)" />
+            <button id="reject-all" class="secondary">Reject all, try again</button>
+            <button id="approve">Approve selected</button>
+          </div>
         </div>
-      </div>
-      <div id="results"></div>
-      <div id="plan" class="plan"></div>
-    </section>
-  </main>
+      </section>
+
+      <!-- Competitor ad wall -->
+      <section data-page="competitors" class="page">
+        <header class="page-head">
+          <div><h1>Competitor ad wall</h1><p class="sub" id="wall-count">Live Google ads from the brands competing for the same searches.</p></div>
+        </header>
+        <div id="wall-empty" class="empty hidden"></div>
+        <div id="wall" class="wall"></div>
+      </section>
+
+      <!-- Results -->
+      <section data-page="ads" class="page">
+        <header class="page-head">
+          <div><h1>Your Meta ads</h1><p class="sub" id="ads-sub">Ready to run. One ad set per approved angle.</p></div>
+          <div class="actions" id="ads-actions">
+            <button id="copy-all" class="secondary">Copy all</button>
+            <a id="csv" class="button secondary" href="#">Export CSV</a>
+            <a class="button" href="#/email">Email customers</a>
+          </div>
+        </header>
+        <div id="ads-empty" class="empty hidden"></div>
+        <div id="results"></div>
+        <div id="plan" class="plan panel hidden"></div>
+      </section>
+
+      <!-- Email -->
+      <section data-page="email" class="page">
+        <header class="page-head">
+          <div><h1>Email customers</h1><p class="sub">Send one of your ads to your customer list. Same email for everyone, greeted by first name, with an unsubscribe link.</p></div>
+          <span id="email-mode" class="status-pill"></span>
+        </header>
+        <div id="email-empty" class="empty hidden"></div>
+        <div id="email-body" class="email-layout">
+          <div class="email-steps">
+            <div class="panel">
+              <h2><span class="num">1</span> Customer list</h2>
+              <p class="hint">A CSV file with <code>name</code> and <code>email</code> columns. <a href="#" id="sample-csv">Download a sample</a></p>
+              <label class="drop" id="drop">
+                <input type="file" id="csv-file" accept=".csv,text/csv" />
+                <span id="drop-text"><b>Choose a CSV file</b> or drop it here</span>
+              </label>
+              <div id="list-summary" class="list-summary"></div>
+            </div>
+            <div class="panel">
+              <h2><span class="num">2</span> Which ad</h2>
+              <div id="email-ads" class="email-ads"></div>
+            </div>
+            <div class="panel">
+              <h2><span class="num">3</span> Message</h2>
+              <div class="row">
+                <label class="grow">From name <input id="em-from" maxlength="80" /></label>
+              </div>
+              <label>Subject <input id="em-subject" maxlength="160" /></label>
+              <label>Message <small>Write <code>{name}</code> to use each person's first name. The greeting “Hi {name},” is added for you.</small>
+                <textarea id="em-message" rows="6" maxlength="3000"></textarea>
+              </label>
+              <div id="email-warnings" class="warnings"></div>
+            </div>
+            <div class="panel send-panel">
+              <h2><span class="num">4</span> Send</h2>
+              <button id="send-btn" disabled>Send</button>
+              <div id="send-progress" class="progress hidden"><div class="bar"><span></span></div><div class="progress-text"></div></div>
+              <div id="send-result"></div>
+            </div>
+          </div>
+          <div class="email-preview panel">
+            <div class="preview-head"><h2>Preview</h2><span id="preview-to" class="hint"></span></div>
+            <div class="preview-subject" id="preview-subject"></div>
+            <iframe id="preview" title="Email preview" sandbox=""></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
   <script src="app.js" type="module"></script>
 </body>
 </html>

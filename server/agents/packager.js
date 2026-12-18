@@ -6,7 +6,7 @@ const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
 /** Meta Ads Manager bulk-import style CSV: one row per primary text. */
 export function toCsv({ brand, angles, adSets }) {
-  const head = ["Campaign Name", "Ad Set Name", "Ad Name", "Body", "Title", "Link Description", "Call to Action", "Link", "Image Prompt"];
+  const head = ["Campaign Name", "Ad Set Name", "Ad Name", "Body", "Title", "Link Description", "Call to Action", "Link", "Image Prompt", "Image URL"];
   const rows = [head];
   for (const set of adSets) {
     const angle = angles.find((a) => a.id === set.angleId);
@@ -21,6 +21,7 @@ export function toCsv({ brand, angles, adSets }) {
         set.cta,
         brand.url,
         set.visualPrompt,
+        /^https?:/.test(set.imageUrl || "") ? set.imageUrl : "",
       ])
     );
   }

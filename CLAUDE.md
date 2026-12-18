@@ -17,13 +17,12 @@ Supabase projects or deploy rules here.
 
 | What | Where |
 |---|---|
-| **The app (main code)** | `/Users/chan/code/ads-engine`. Local git, **no commits yet, no remote**. |
+| **The app (main code)** | `/Users/chan/code/ads-engine`. Git remote `origin` = team repo, working branch `app` (pushed 2026-12-18). |
 | Team GitHub repo | https://github.com/HamnaCh456/CEGA-Hackathon (push access as `AbubakrChan`) |
-| GitHub repo clone | `/Users/chan/code/CEGA-Hackathon`. Has the plan + 2 DNotifier test scripts only, on branch `plan-and-dnotifier-spikes`, PR #1 open into `main`. |
+| Other branches | `plan-and-dnotifier-spikes` (plan + 2 spike scripts, PR #1 open into `main`). The old local clone `/Users/chan/code/CEGA-Hackathon` no longer exists. |
 | Build plan | `docs/plan.html` in the GitHub repo; copy at `/Users/chan/Downloads/dnotifier-ads-engine-plan.html` |
 
-**Pending decision:** the app code in `ads-engine` still has to be moved into the GitHub repo (the CEGA-Hackathon
-clone), committed and pushed. Ask the user before pushing; never commit `.env`.
+Ask the user before every push; never commit `.env`.
 
 ## Credentials (all in `.env`, gitignored, never here)
 
@@ -37,7 +36,12 @@ code, commits, docs or chat.
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Project `cega-hackathon`; the app uses these | Verified working 2026-12-18 |
 | `SUPABASE_SECRET_KEY`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` | Admin only: migrations and checks from this machine. The app does not use them. | Verified working 2026-12-18 |
 
+| `GEMINI_API_KEY` | Ad image generation (`gemini-2.5-flash-image`) | Key valid, but **free tier: image quota 0 → HTTP 429**. Billing must be enabled in Google AI Studio. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email campaigns via Gmail SMTP (app "kryptonions") | Set; not yet used for a real send |
+| `EMAIL_SIGNING_SECRET`, `APP_URL` | Signs unsubscribe links; public app address for email links | Secret set; `APP_URL` empty until deployed |
+
 There's no Serper.dev key; the app uses SerpApi (`SERPAPI_KEY`), a different service.
+The Gmail app password and Gemini key were also pasted in chat on 2026-12-18: remind the user once to rotate them.
 
 ## Pipeline (9 steps)
 
@@ -73,12 +77,14 @@ The code layout, flags and commands are in `README.md`.
 - The working project is **`cega-hackathon`**, ref `orsvkkiczmyvjpkveltg`, region `eu-west-1`, Postgres 17. It was empty (0 public tables) on 2026-12-18.
 - The user's access token and the `sb_secret_...` key both work on that project (read-only checks passed).
 - The ref the user first gave, `ldnxpfiovbctpwingwhb` (ap-southeast-1), is **not** reachable with these credentials (403/401). Ask which project to use if this comes up.
-- Migration to apply: `supabase/migrations/0001_campaigns.sql` (a `campaigns` table with row-level security; users see only their own rows). **Not applied yet; confirm with the user first.**
+- Applied: `0001_campaigns.sql` (campaigns, RLS) and `0002_email_and_images.sql` (`email_unsubscribes`, `email_unsubscribe()` RPC for anon, `email_sends`, public `ad-images` bucket with per-user folders). Applied via the Management API `database/query` endpoint.
+- **Not applied:** `0003_campaigns_update.sql` (lets users update their own campaign, so a regenerated image is saved). Auto mode blocked applying it without explicit OK; ask the user.
 - The app uses `SUPABASE_URL` + `SUPABASE_ANON_KEY` (publishable key), never the secret key.
 
 ## Status
 
-- Done: the full 9-agent workflow, mock LLM + fixtures mode, the web UI, SSE progress, CSV export, Supabase sign-in + campaigns code, Vercel config, `npm test`, `npm run e2e:mock` (18 checks).
+- Done 2026-12-18: hash-routed pages (`#/`, `#/new`, `#/run`, `#/approve`, `#/competitors`, `#/ads`, `#/email`) with sidebar UI; step 10 Image Artist (`server/images.js`, Gemini, mock SVG in MOCK_LLM); email campaigns (`server/email.js`: CSV upload, preview, batches of 20 via nodemailer/Gmail, signed one-click unsubscribe, dry run in mock mode or `EMAIL_DRY_RUN=1`).
+- Done earlier: the full 9-agent workflow, mock LLM + fixtures mode, the web UI, SSE progress, CSV export, Supabase sign-in + campaigns code, Vercel config, `npm test`, `npm run e2e:mock` (18 checks).
 - `.env` now has DNotifier + SerpApi keys set (values not recorded here). Real SerpApi responses are saved in `fixtures/serpapi/real__*.json`.
 - To do next:
   1. Run `npm run spike:all`. Check the `sendAI` reply shape against `extractText()` and the SerpApi fields against the normalizer.

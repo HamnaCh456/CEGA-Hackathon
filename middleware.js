@@ -15,6 +15,8 @@ export default function middleware(request) {
   const user = process.env.BASIC_AUTH_USER;
   const pass = process.env.BASIC_AUTH_PASS;
   if (!user || !pass) return next();
+  // Email recipients open unsubscribe links without the shared password.
+  if (new URL(request.url).pathname === "/api/unsubscribe") return next();
   const [scheme, token] = (request.headers.get("authorization") || "").split(" ");
   if (scheme === "Basic" && token) {
     const decoded = atob(token);

@@ -6,7 +6,11 @@ import { newRunId, openRun, closeRun } from "./runs.js";
 import { startWorkflow, runtimeName } from "./workflow.js";
 import { stats as cacheStats } from "./tools/cache.js";
 import { usage } from "./llm.js";
-import { supabaseEnabled, bearer, getUser, saveCampaign, listCampaigns, getCampaign, deleteCampaign } from "./supabase.js";
+import { supabaseEnabled, bearer, getUser, saveCampaign, listCampaigns, getCampaign, deleteCampaign, updateCampaignResult, unsubscribedAmong, logSends, recordUnsubscribe } from "./supabase.js";
+import { imageMode } from "./config.js";
+import { addImages, makeImage } from "./images.js";
+import { toCsv } from "./agents/packager.js";
+import { EMAIL_RE, BATCH_MAX, normalizeAd, renderEmail, sendOne, unsubscribeUrl, verifyUnsubscribe, emailMode } from "./email.js";
 
 const isUrl = (s) => {
   try {
@@ -107,6 +111,7 @@ export async function handleRun(req, res) {
   write({ type: "started", phase: input.phase, runId: input.runId, runtime: runtimeName() });
   try {
     const { result: state } = await startWorkflow(input);
+    if (input.phase === "write" && run.result) await addImages(run, auth);
     if (input.phase === "write" && run.result && auth.token) {
       try {
         const saved = await saveCampaign(auth.token, run.result);
@@ -159,5 +164,138 @@ export async function handleCampaigns(req, res) {
 export function handleStatus(req, res) {
   if (!checkAuth(req, res)) return;
   res.setHeader("Content-Type", "application/json");
-  res.end(JSON.stringify({ runtime: runtimeName(), demoMode: config.demoMode, mockLlm: config.mockLlm, fixtures: config.fixtures, supabase: supabaseEnabled(), serpapi: cacheStats, llm: usage }));
+  res.end(JSON.stringify({ runtime: runtimeName(), demoMode: config.demoMode, mockLlm: config.mockLlm, fixtures: config.fixtures, supabase: supabaseEnabled(), images: imageMode(), email: emailMode(), emailFrom: config.gmailUser || null, appUrl: baseUrl(req), serpapi: cacheStats, llm: usage }));
+}
+
+const readBody = (req) => (typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {});
+
+/** Public address of the app for links inside emails. APP_URL wins; else the request's own host. */
+function baseUrl(req) {
+  if (config.appUrl) return config.appUrl;
+  const proto = String(req.headers["x-forwarded-proto"] || "http").split(",")[0];
+  return `${proto}://${req.headers["x-forwarded-host"] || req.headers.host}`;
+}
+
+/**
+ * POST /api/images { brand, set, runId, campaignId?, result? }: make a new image for one ad set.
+ * When campaignId + result are sent, the saved campaign is updated with the new image too.
+ */
+export async function handleImages(req, res) {
+  if (!checkAuth(req, res)) return;
+  if (req.method !== "POST") return json(res, 405, { error: "POST only" });
+  const auth = await requireUser(req, res);
+  if (!auth) return;
+  if (imageMode() === "off") return json(res, 400, { error: "Image generation is off: set GEMINI_API_KEY" });
+  const body = readBody(req);
+  const set = body.set;
+  if (!set?.angleId || typeof set.visualPrompt !== "string") return json(res, 400, { error: "Missing ad set" });
+  const runId = String(body.runId || "img").replace(/[^a-z0-9-]/gi, "").slice(0, 16) || "img";
+  let imageUrl;
+  try {
+    imageUrl = await makeImage({ angleId: String(set.angleId).slice(0, 12), visualPrompt: set.visualPrompt.slice(0, 1200), headlines: set.headlines }, { name: String(body.brand?.name || "").slice(0, 80) }, auth, runId);
+  } catch (e) {
+    return json(res, 502, { error: e.message });
+  }
+  let saved = false;
+  const r = body.result;
+  if (body.campaignId && /^[0-9a-f-]{36}$/i.test(body.campaignId) && r?.adSets && auth.token) {
+    const target = r.adSets.find((s) => s.angleId === set.angleId);
+    if (target) {
+      target.imageUrl = imageUrl;
+      delete target.imageError;
+      r.csv = toCsv(r);
+      try {
+        saved = (await updateCampaignResult(auth.token, body.campaignId, r)) > 0;
+      } catch {
+        saved = false;
+      }
+    }
+  }
+  json(res, 200, { imageUrl, saved });
+}
+
+/**
+ * POST /api/email?action=preview { ad, recipient }  → { subject, html }
+ * POST /api/email?action=send    { ad, recipients[≤25], campaignId? } → { results: [{ email, status, error? }] }
+ */
+export async function handleEmail(req, res) {
+  if (!checkAuth(req, res)) return;
+  if (req.method !== "POST") return json(res, 405, { error: "POST only" });
+  const action = new URL(req.url, "http://x").searchParams.get("action");
+  const body = readBody(req);
+  const ad = normalizeAd(body.ad);
+  if (action === "preview") {
+    const r = { name: String(body.recipient?.name || "Alex"), email: String(body.recipient?.email || "alex@example.com") };
+    return json(res, 200, renderEmail(ad, r, `${baseUrl(req)}/api/unsubscribe?preview=1`));
+  }
+  if (action !== "send") return json(res, 400, { error: "action must be preview or send" });
+  if (!supabaseEnabled()) return json(res, 400, { error: "Sending email needs sign-in (Supabase) so unsubscribes can be honoured" });
+  if (!config.emailSecret) return json(res, 500, { error: "EMAIL_SIGNING_SECRET is not set on the server" });
+  const auth = await requireUser(req, res);
+  if (!auth) return;
+  if (!ad.subject || !ad.message) return json(res, 400, { error: "Subject and message are required" });
+  const raw = Array.isArray(body.recipients) ? body.recipients.slice(0, BATCH_MAX) : [];
+  const recipients = raw
+    .map((r) => ({ name: String(r?.name || "").trim().slice(0, 100), email: String(r?.email || "").trim().toLowerCase().slice(0, 254) }))
+    .filter((r) => EMAIL_RE.test(r.email));
+  if (!recipients.length) return json(res, 400, { error: "No valid recipients in this batch" });
+
+  let blocked;
+  try {
+    blocked = await unsubscribedAmong(auth.token, recipients.map((r) => r.email));
+  } catch (e) {
+    return json(res, 502, { error: `Could not check the unsubscribe list: ${e.message}` });
+  }
+  const base = baseUrl(req);
+  const results = [];
+  for (const r of recipients) {
+    if (blocked.has(r.email)) {
+      results.push({ email: r.email, name: r.name, status: "skipped_unsubscribed" });
+      continue;
+    }
+    const out = await sendOne(ad, r, unsubscribeUrl(base, auth.user.id, r.email));
+    results.push({ email: r.email, name: r.name, ...out });
+  }
+  const campaignId = /^[0-9a-f-]{36}$/i.test(body.campaignId || "") ? body.campaignId : null;
+  const logRows = results
+    .filter((r) => r.status !== "dry_run")
+    .map((r) => ({ campaign_id: campaignId, email: r.email, name: r.name || null, subject: ad.subject.slice(0, 300), status: r.status, error: r.error || null }));
+  try {
+    await logSends(auth.token, logRows);
+  } catch (e) {
+    console.error("[email] could not log sends:", e.message);
+  }
+  json(res, 200, { results, mode: emailMode() });
+}
+
+const page = (title, inner) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
+<style>body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#f4f3ef;color:#1b1b1b;display:grid;place-items:center;min-height:100vh}
+main{background:#fff;border:1px solid #e4e2dc;border-radius:12px;padding:32px 36px;max-width:420px;text-align:center}
+h1{font-size:20px;margin:0 0 10px}p{color:#55554f;line-height:1.5}button{font:inherit;font-weight:700;padding:11px 26px;border-radius:8px;border:0;background:#1f6f4a;color:#fff;cursor:pointer}</style>
+</head><body><main>${inner}</main></body></html>`;
+
+/**
+ * GET  /api/unsubscribe?u&e&s → confirmation page (a GET never unsubscribes: mail scanners open links).
+ * POST /api/unsubscribe?u&e&s → unsubscribe (button on that page, or the one-click List-Unsubscribe-Post).
+ */
+export async function handleUnsubscribe(req, res) {
+  const q = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+  const html = (status, body) => {
+    res.statusCode = status;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.end(body);
+  };
+  if (q.preview) return html(200, page("Unsubscribe", "<h1>Unsubscribe link</h1><p>This is a preview. Real emails carry a personal link here.</p>"));
+  if (!verifyUnsubscribe(q)) return html(400, page("Link not valid", "<h1>This link is not valid</h1><p>It may have been copied incompletely. Reply to the email and ask to be removed.</p>"));
+  const email = q.e.replace(/[<>&"]/g, "");
+  if (req.method === "GET")
+    return html(200, page("Unsubscribe", `<h1>Unsubscribe?</h1><p>Stop marketing emails to <b>${email}</b>.</p><form method="post"><button type="submit">Unsubscribe</button></form>`));
+  if (req.method !== "POST") return html(405, page("Unsubscribe", "<h1>Not allowed</h1>"));
+  try {
+    await recordUnsubscribe(q.u, q.e);
+  } catch (e) {
+    console.error("[unsubscribe]", e.message);
+    return html(502, page("Try again", "<h1>Something went wrong</h1><p>We could not save this. Please try again in a minute.</p>"));
+  }
+  html(200, page("Unsubscribed", `<h1>You're unsubscribed</h1><p><b>${email}</b> won't receive these emails again.</p>`));
 }
