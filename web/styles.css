@@ -471,3 +471,10 @@ details summary { color: var(--accent); font-weight: 500; }
   nav a.nav-new { margin-top: 0; }
   .nav-group { border-top: 0; padding-top: 0; }
 }
+.tag { white-space: nowrap; }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  main, .sidebar, nav { min-width: 0; }
+  nav, .nav-group { align-items: center; }
+  nav a, nav a.nav-new { flex: none; height: 38px; padding: 0 14px; }
+}
