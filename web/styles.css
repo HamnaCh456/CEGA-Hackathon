@@ -478,3 +478,7 @@ details summary { color: var(--accent); font-weight: 500; }
   nav, .nav-group { align-items: center; }
   nav a, nav a.nav-new { flex: none; height: 38px; padding: 0 14px; }
 }
+.agent-top { align-items: baseline; }
+
+.agent-top .time { white-space: nowrap; flex: none; }
+.agent-top > :not(.dot):not(.time) { min-width: 0; flex: 1; }
