@@ -50,7 +50,7 @@ The Gmail app password and Gemini key were also pasted in chat on 2026-12-18: re
 3. **Ad Researcher ×5, in parallel** (`ctx.runAgents`): fetches each competitor's ads via SerpApi `google_ads_transparency_center` + `_ad_details`; gpt-4o reads image ads; ads saved to the KB.
 4. **Gap Analyst** (gpt-4o): finds which angles competitors overuse and which nobody uses.
 5. **Ad Strategist** (gpt-4o): picks 3–4 angles, each with a hero product and a test metric.
-6. **Human approval** (`ctx.waitForMessage`): approve, edit or reject. A rejection goes back to step 5 (max 3 rounds).
+6. **Human approval**: approve, edit or reject. Implemented as separate workflow phases (`research` / `angles` / `write`, each a `notifier.runWorkflow` call with carried-over state), not `ctx.waitForMessage`, so each phase fits one serverless request. A rejection goes back to step 5 (max 3 rounds).
 7. **Copywriter ×angle, in parallel** (gpt-4o): 5 primary texts, 3 headlines, a description, a CTA, a visual prompt, and claims with sources.
 8. **Reviewer**: unsupported claims, brand rules, too close to a competitor ad (trigram ≥ 0.4), names a competitor. Failed ads only are rewritten, max 2 rounds.
 9. **Packager**: ad cards, the competitor ad wall, CSV export, testing plan.

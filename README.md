@@ -1,5 +1,11 @@
 # Meta Ads Engine on DNotifier
 
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo-thumbnail.png" alt="Watch the demo: 9 AI agents turn one URL into verified Meta ads (2:34, with voiceover)" width="100%"></a>
+</p>
+
+<p align="center"><b><a href="docs/demo.mp4">▶ Watch the demo (2:34, with voiceover)</a></b> · a live run on allbirds.com · 9 agents on the DNotifier SDK</p>
+
 Enter a brand's website. Agents running on **[DNotifier](https://dnotifier.gitbook.io/product-docs)** pull the
 real Google ads the brand's competitors pay for, find the angles they miss, and write Meta ad sets grounded in
 the brand's own pages. A human approves the angles before any copy is written. A Reviewer checks every claim
@@ -7,6 +13,42 @@ against the brand's pages. **Gemini** draws an image for every ad set, and the f
 to the brand's customer list.
 
 Built for the CEGA Hackathon. Code: **https://github.com/HamnaCh456/CEGA-Hackathon**
+
+## What the demo shows
+
+The video is a real run on **allbirds.com**: real DNotifier agents, real Google ad data, narrated (voiceover
+generated with the open-source Kokoro TTS model). Only the waiting time is sped up. Ad images are the app's
+labelled demo creatives because the Gemini key is on the free tier. From one URL, the agents:
+
+- pulled **48 live Google ads from 4 competitors** bidding on the same searches,
+- found the gap: competitors pile onto *quality and durability*, nobody leads with *sustainability* or *free shipping*,
+- paused for a human to approve 3 angles built on those gaps,
+- wrote **3 ready-to-run Meta ad sets** (5 primary texts, 3 headlines, CTA, image each), every claim linked to the
+  Allbirds page it came from,
+- and the Reviewer caught unsupported claims (including one we planted on purpose) and had them rewritten
+  before anything reached the user. All 3 ad sets ended verified.
+
+Why it matters: competitors have already spent money learning which ads work. Ads Engine turns that public
+evidence into differentiated, fact-checked ads in minutes instead of days of research and copywriting.
+
+## Multi-agent: 9 agents on the DNotifier SDK
+
+The whole pipeline is a **multi-agent workflow built with the [DNotifier](https://dnotifier.gitbook.io/product-docs)
+SDK** (`@dnotifier-realtime/dnotifier`). It consists of **9 agents**, two of which fan out into parallel agents:
+
+| # | Agent | What it does | DNotifier feature |
+|---|---|---|---|
+| 1 | Brand Analyst | Reads the brand's site: products, tone, provable claims | `defineAgent`, web tool, `ctx.addDocument` |
+| 2 | Competitor Scout | Writes keywords, finds who buys Google ads on them | `ctx.sendAI`, SerpApi as a DNotifier tool |
+| 3 | Ad Researcher ×5 | Pulls each competitor's live ads, in parallel | `ctx.runAgents` (parallel fan-out) |
+| 4 | Gap Analyst | Angles everyone overuses vs. angles nobody runs | `ctx.sendAI` (gpt-4o), knowledge base `ctx.search` |
+| 5 | Ad Strategist | 3–4 angles, each with a hero product and test metric | `ctx.sendAI` (gpt-4o) |
+| 6 | Human approval | Workflow stops until a person approves, edits or rejects | phased `notifier.runWorkflow` runs with carried-over state |
+| 7 | Copywriter ×angle | Writes the ad set for each approved angle, in parallel | `ctx.runAgents` |
+| 8 | Reviewer | Checks claims against the site; failed ads go back for rewrite | knowledge base `ctx.search`, loop |
+| 9 | Packager | Ad cards, CSV for Ads Manager, testing plan | final `Workflow` step |
+
+After the workflow, an Image Artist step draws one feed image per ad set with Gemini.
 
 ## Built with
 
@@ -19,7 +61,7 @@ Built for the CEGA Hackathon. Code: **https://github.com/HamnaCh456/CEGA-Hackath
 | Supabase | Sign-in, saved campaigns, the unsubscribe list and the send log (Row Level Security), and Storage for ad images. |
 | Gmail (SMTP, app password) | Sends the email campaigns. |
 
-## The pipeline
+## The pipeline in detail
 
 1. **Brand Analyst** reads the homepage and blog/about pages and builds a brand profile.
 2. **Competitor Scout** writes search keywords and finds who is buying Google ads on them.
